@@ -13,6 +13,8 @@ func TestParseSingleScore(t *testing.T) {
 		{"1. 0.70", 0.70},
 		{"abc", -1},
 		{"", -1},
+		{"1. 1.2.3", -1},
+		{"1.2.3", -1},
 	}
 	for _, tt := range tests {
 		got := parseSingleScore(tt.input)

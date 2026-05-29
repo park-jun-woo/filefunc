@@ -1,4 +1,6 @@
 package testdata
 
-func TestHelperA() {}
-func TestHelperB() {}
+import "testing"
+
+func TestHelperA(t *testing.T) {}
+func TestHelperB(t *testing.T) {}

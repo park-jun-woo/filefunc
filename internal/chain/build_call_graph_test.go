@@ -14,6 +14,12 @@ func TestBuildCallGraph(t *testing.T) {
 		&model.GoFile{Package: "testdata", Path: "testdata/helper_a.go", Funcs: []string{"HelperA"}},
 		&model.GoFile{Package: "testdata", Path: "testdata/helper_b.go", Funcs: []string{"HelperB"}},
 		&model.GoFile{Package: "testdata", Path: "testdata/leaf.go", Funcs: []string{"Leaf"}},
+		// test file → skipped (IsTestFile branch)
+		&model.GoFile{Package: "testdata", Path: "testdata/caller_test.go", Funcs: []string{"TestCaller"}, IsTest: true},
+		// no funcs → empty name, skipped (name == "" branch)
+		&model.GoFile{Package: "testdata", Path: "testdata/empty.go"},
+		// nonexistent path → extractCallsForFile error branch
+		&model.GoFile{Package: "testdata", Path: "testdata/does_not_exist.go", Funcs: []string{"Missing"}},
 	}
 	projFuncs := map[string]string{
 		"Caller":  "testdata",
@@ -44,5 +50,13 @@ func TestBuildCallGraph(t *testing.T) {
 	parents := g.Parents["testdata.HelperA"]
 	if len(parents) != 1 || parents[0] != "testdata.Caller" {
 		t.Errorf("HelperA parents = %v, want [testdata.Caller]", parents)
+	}
+
+	// Skipped files must not appear as callers.
+	if _, ok := g.Children["testdata.TestCaller"]; ok {
+		t.Error("test file should be skipped")
+	}
+	if _, ok := g.Children["testdata.Missing"]; ok {
+		t.Error("file with extract error should be skipped")
 	}
 }
