@@ -17,6 +17,12 @@ func LoadFilesForLang(root string, lang string, ignorePatterns []string) ([]mode
 		return LoadPythonFiles(root, ignorePatterns)
 	case "typescript":
 		return LoadTypeScriptFiles(root, ignorePatterns)
+	case "csharp":
+		return LoadCSharpFiles(root, ignorePatterns)
+	case "java":
+		return LoadJavaFiles(root, ignorePatterns)
+	case "rust":
+		return LoadRustFiles(root, ignorePatterns)
 	default:
 		return nil, fmt.Errorf("unsupported language: %s", lang)
 	}

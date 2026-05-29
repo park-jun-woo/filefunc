@@ -1,5 +1,5 @@
 //ff:func feature=cli type=util control=selection
-//ff:what 언어에 따라 func body 해시를 계산 — Go는 AST, Python/TypeScript는 File.BodyHash 사용
+//ff:what 언어에 따라 func body 해시를 계산 — Go는 AST, Python/TypeScript/C#/Java/Rust는 File.BodyHash 사용
 package cli
 
 import (
@@ -22,6 +22,24 @@ func CalcBodyHashForLang(sf model.SourceFile) (string, error) {
 			return "", nil
 		}
 		return tf.BodyHash, nil
+	case "csharp":
+		cf, ok := sf.(*model.CSharpFile)
+		if !ok {
+			return "", nil
+		}
+		return cf.BodyHash, nil
+	case "java":
+		jf, ok := sf.(*model.JavaFile)
+		if !ok {
+			return "", nil
+		}
+		return jf.BodyHash, nil
+	case "rust":
+		rf, ok := sf.(*model.RustFile)
+		if !ok {
+			return "", nil
+		}
+		return rf.BodyHash, nil
 	default:
 		return parse.CalcBodyHash(sf.GetPath())
 	}

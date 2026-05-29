@@ -24,6 +24,24 @@ func extractCallsForFile(sf model.SourceFile, modulePath string, projFuncs map[s
 			return nil, nil
 		}
 		return tf.Calls, nil
+	case "csharp":
+		cf, ok := sf.(*model.CSharpFile)
+		if !ok {
+			return nil, nil
+		}
+		return cf.Calls, nil
+	case "java":
+		jf, ok := sf.(*model.JavaFile)
+		if !ok {
+			return nil, nil
+		}
+		return jf.Calls, nil
+	case "rust":
+		rf, ok := sf.(*model.RustFile)
+		if !ok {
+			return nil, nil
+		}
+		return rf.Calls, nil
 	default:
 		return nil, nil
 	}

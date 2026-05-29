@@ -13,6 +13,12 @@ func CheckProjectRootForLang(root string, lang string) error {
 		return CheckProjectRootPython(root)
 	case "typescript":
 		return CheckProjectRootTypeScript(root)
+	case "csharp":
+		return CheckProjectRootCSharp(root)
+	case "java":
+		return CheckProjectRootJava(root)
+	case "rust":
+		return CheckProjectRootRust(root)
 	default:
 		return fmt.Errorf("unsupported language: %s", lang)
 	}

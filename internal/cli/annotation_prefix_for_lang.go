@@ -11,6 +11,12 @@ func AnnotationPrefixForLang(sf model.SourceFile) string {
 		return "# ff:"
 	case "typescript":
 		return "//ff:"
+	case "csharp":
+		return "//ff:"
+	case "java":
+		return "//ff:"
+	case "rust":
+		return "//ff:"
 	default:
 		return "//ff:"
 	}

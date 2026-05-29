@@ -14,5 +14,14 @@ func DetectLang(root string) string {
 	if fileExists(root, "tsconfig.json") {
 		return "typescript"
 	}
+	if globExists(root, "*.csproj") || globExists(root, "*.sln") {
+		return "csharp"
+	}
+	if fileExists(root, "pom.xml") || fileExists(root, "build.gradle") || fileExists(root, "build.gradle.kts") {
+		return "java"
+	}
+	if fileExists(root, "Cargo.toml") {
+		return "rust"
+	}
 	return ""
 }

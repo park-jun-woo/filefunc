@@ -6,11 +6,17 @@ package cli
 func foreignExtensions(lang string) []string {
 	switch lang {
 	case "go":
-		return []string{".py", ".ts", ".tsx"}
+		return []string{".py", ".ts", ".tsx", ".cs", ".java", ".rs"}
 	case "python":
-		return []string{".go", ".ts", ".tsx"}
+		return []string{".go", ".ts", ".tsx", ".cs", ".java", ".rs"}
 	case "typescript":
-		return []string{".go", ".py"}
+		return []string{".go", ".py", ".cs", ".java", ".rs"}
+	case "csharp":
+		return []string{".go", ".py", ".ts", ".tsx", ".java", ".rs"}
+	case "java":
+		return []string{".go", ".py", ".ts", ".tsx", ".cs", ".rs"}
+	case "rust":
+		return []string{".go", ".py", ".ts", ".tsx", ".cs", ".java"}
 	default:
 		return nil
 	}

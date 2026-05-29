@@ -1,5 +1,5 @@
 //ff:func feature=cli type=util control=selection
-//ff:what 언어에 따라 LLM 검증용 func body를 추출 (Go/Python/TypeScript)
+//ff:what 언어에 따라 LLM 검증용 func body를 추출 (Go/Python/TypeScript/C#/Java/Rust)
 package cli
 
 import (
@@ -20,6 +20,24 @@ func ExtractBodyForLlmc(sf model.SourceFile) string {
 		return body
 	case "typescript":
 		body, err := parse.ExtractFuncSourceTypeScript(sf.GetPath())
+		if err != nil {
+			return ""
+		}
+		return body
+	case "csharp":
+		body, err := parse.ExtractFuncSourceCSharp(sf.GetPath())
+		if err != nil {
+			return ""
+		}
+		return body
+	case "java":
+		body, err := parse.ExtractFuncSourceJava(sf.GetPath())
+		if err != nil {
+			return ""
+		}
+		return body
+	case "rust":
+		body, err := parse.ExtractFuncSourceRust(sf.GetPath())
 		if err != nil {
 			return ""
 		}

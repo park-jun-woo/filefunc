@@ -10,7 +10,7 @@ Project-level structural rules. Checked before file-level validation.
 
 | # | Rule | Severity | Verification |
 |---|---|---|---|
-| P1 | Single language per project. `.go`, `.py`, `.ts`/`.tsx` must not coexist | ERROR | WalkFiles for other language extensions (after .ffignore) |
+| P1 | Single language per project. `.go`, `.py`, `.ts`/`.tsx`, `.cs`, `.java`, `.rs` must not coexist | ERROR | WalkFiles for other language extensions (after .ffignore) |
 
 ---
 
@@ -35,13 +35,23 @@ The fix advice targets the last edge in the cycle — moving that one import to 
 
 ## F: File structure rules
 
-| # | Rule | Severity | Go | Python | TypeScript |
-|---|---|---|---|---|---|
-| F1 | One func per file (filename = func name). Includes test files | ERROR | includes `_test.go` | includes `test_*.py` | includes `*.test.ts` |
-| F2 | One type per file (filename = type name) | ERROR | type | class | class/interface/type |
-| F3 | One method per file | ERROR | `receiver_method.go` | **exempt** (F2 sufficient) | **exempt** (F2 sufficient) |
-| F4 | `init()` must not exist alone (requires var or func) | ERROR | Go only | N/A | N/A |
-| F5 | Semantically grouped constants allowed in one file | exception | const | module-level UPPER_CASE variables | export const |
+| # | Rule | Severity | Go | Python | TypeScript | C# | Java | Rust |
+|---|---|---|---|---|---|---|---|---|
+| F1 | One func per file (filename = func name). Includes test files | ERROR | includes `_test.go` | includes `test_*.py` | includes `*.test.ts` | includes `*Tests.cs`/`*Test.cs` | includes `*Test.java`/`*Tests.java`, `src/test/` | free `fn`; includes `tests/`/`benches/`, `#[cfg(test)]`/`#[test]` |
+| F2 | One type per file (filename = type name) | ERROR | type | class | class/interface/type | class/struct/interface/record/enum | class/interface/enum/record | struct/enum/trait/union/type alias (+ its `impl`) |
+| F3 | One method per file | ERROR | `receiver_method.go` | **exempt** (F2 sufficient) | **exempt** (F2 sufficient) | **exempt** (F2 sufficient) | **exempt** (F2 sufficient) | **exempt** (F2 sufficient) |
+| F4 | `init()` must not exist alone (requires var or func) | ERROR | Go only | N/A | N/A | N/A | N/A | N/A |
+| F5 | Semantically grouped constants allowed in one file | exception | const | module-level UPPER_CASE variables | export const | `const`/`static readonly` field | `static final` field | `const`/`static` item |
+
+### F1 Go test file naming
+
+`_test.go` filename = the **test target unit (source file)**, snake_case, plus `_test.go`. Do **not** add a `test_` prefix. The `Test` prefix on the function name is `go test` runner boilerplate, not a concept, so it must not appear in the filename.
+
+- Correct: the test for `parse_go_file.go` → `parse_go_file_test.go` (NOT `test_parse_go_file_test.go`).
+- Do **not** snake_case the function name directly. `TestParseTypeScriptAnnotation` snake-cased becomes `parse_type_script_annotation` (`TypeScript`→`type_script`, `ESLint`→`es_lint`), which is broken. The filename follows the **unit name**, not the function name. Example: `test_is_skippable_line_typescript_test.go` → `is_skippable_line_typescript_test.go`.
+- The `TestXxx` function name inside the file is unchanged (required by the Go runner). One function per file (F1) still holds — do not merge multiple test cases into one file.
+- When a unit has multiple test cases, the first case may take the bare unit name (`parse_python_file_test.go`) and the rest keep a case identifier (`parse_python_file_empty_test.go`) to avoid collisions.
+- Python (`test_*.py`) and TypeScript (`*.test.ts`) keep their idiomatic naming — unchanged.
 
 ### F3 Python Mixin pattern
 
@@ -68,11 +78,11 @@ class Server(ServerStartMixin, ServerStopMixin):
 
 ### Q1 depth target statements
 
-| Category | Go | Python |
-|---|---|---|
-| Branching | if, switch, type switch | if, match |
-| Looping | for, range | for, while |
-| Excluded | select | with, try/except, comprehension |
+| Category | Go | Python | Rust |
+|---|---|---|---|
+| Branching | if, switch, type switch | if, match | if, match |
+| Looping | for, range | for, while | for, while, loop |
+| Excluded | select | with, try/except, comprehension | unsafe block |
 
 - `elif` / `else if` does not increment depth
 
@@ -94,11 +104,11 @@ For switch/match, Q4 applies per case clause individually.
 | A7 | `//ff:checked` / `# ff:checked` hash mismatch — signature broken | ERROR | hash comparison. LLM verification via `filefunc llmc` |
 | A8 | All required codebook keys must be present in annotation | ERROR | codebook required lookup |
 | A9 | Func files must have `control=` (sequence/selection/iteration) | ERROR | control presence + value check |
-| A10 | `control=selection` but no switch(Go)/match(Python) at depth 1 | ERROR | AST verification |
+| A10 | `control=selection` but no switch(Go/C#/Java)/match(Python/Rust) at depth 1 | ERROR | AST verification |
 | A11 | `control=iteration` but no loop at depth 1 | ERROR | AST verification |
 | A12 | `control=sequence` but switch/match or loop exists at depth 1 | ERROR | AST verification |
 | A13 | `control=selection` but loop exists at depth 1 | ERROR | AST verification |
-| A14 | `control=iteration` but switch(Go)/match(Python) exists at depth 1 | ERROR | AST verification |
+| A14 | `control=iteration` but switch(Go/C#/Java)/match(Python/Rust) exists at depth 1 | ERROR | AST verification |
 | A15 | `control=iteration` requires `dimension=` | ERROR | annotation presence |
 | A16 | `dimension=` value must be a positive integer | ERROR | value parsing |
 
@@ -107,7 +117,10 @@ For switch/match, Q4 applies per case clause individually.
 ```
 Go:     //ff:func feature=validate type=rule control=sequence
 Python: # ff:func feature=validate type=rule control=sequence
+Rust:   //ff:func feature=validate type=rule control=sequence
 ```
+
+C#, Java, and Rust use the Go-style `//ff:` prefix (all are `//` line-comment languages).
 
 | Annotation | Required | Description |
 |---|---|---|
@@ -119,9 +132,9 @@ Python: # ff:func feature=validate type=rule control=sequence
 
 ### A6 top-of-file rule
 
-| Go | Python |
-|---|---|
-| Before package declaration | shebang → encoding → `# ff:` → blank lines → import/code |
+| Go | Python | Rust |
+|---|---|---|
+| Before package declaration | shebang → encoding → `# ff:` → blank lines → import/code | `//ff:` above the item; doc comments (`///`/`//!`), attributes (`#[...]`/`#![...]`), and `use` statements are skipped |
 
 ---
 
@@ -160,7 +173,7 @@ Dimensionality of the data being iterated. Q1 depth limit = dimension + 1.
 | 2 | 2D data traversal | 3 |
 | N | N-dimensional | N + 1 |
 
-dimension >= 2 requires named type nesting (Go: struct/interface, Python: class).
+dimension >= 2 requires named type nesting (Go: struct/interface, Python: class, Rust: struct/enum/trait).
 
 ---
 

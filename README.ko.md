@@ -7,7 +7,7 @@
 
 **AI 에이전트가 `check_nesting_depth.go`를 열면 함수 하나만 나온다. `utils.go`에서 무관한 헬퍼 19개를 스크롤할 일이 없다.**
 
-Go, Python, TypeScript를 위한 LLM 네이티브 코드 구조 컨벤션 및 CLI 도구. 백엔드 서비스, CLI 도구, 코드 생성기, SSOT 검증기가 대상이다. 알고리즘 라이브러리, 저수준 시스템 프로그래밍은 대상이 아니다.
+Go, Python, TypeScript, C#, Java, Rust를 위한 LLM 네이티브 코드 구조 컨벤션 및 CLI 도구. 백엔드 서비스, CLI 도구, 코드 생성기, SSOT 검증기가 대상이다. 알고리즘 라이브러리, 저수준 시스템 프로그래밍은 대상이 아니다.
 
 ---
 
@@ -56,10 +56,10 @@ go install github.com/park-jun-woo/filefunc/cmd/filefunc@latest
 ```bash
 git clone https://github.com/park-jun-woo/filefunc.git
 cd filefunc
-go build ./cmd/filefunc/
+CGO_ENABLED=1 go build ./cmd/filefunc/
 ```
 
-Go 1.18+ 필요.
+Go 1.20+ 및 C 컴파일러(gcc/clang) 필요. C#·Java·Rust 파싱은 [tree-sitter](https://tree-sitter.github.io/)를 cgo로 사용하므로 빌드 시 `CGO_ENABLED=1`과 C 툴체인이 필요하다. 문법은 바이너리에 컴파일되어 들어가므로 런타임 의존성은 없다(node/python3/dotnet/jdk/cargo 불필요).
 
 ---
 
@@ -110,7 +110,7 @@ filefunc validate --lang python      # 언어 지정
 [PASS] 127 files checked, 0 violations
 ```
 
-프로젝트 루트에 `go.mod`(Go), `pyproject.toml`(Python), `package.json`(TypeScript) 중 하나와 `codebook.yaml` 필수. 읽기 전용. 위반 시 종료 코드 1. `.ffignore` 적용. 언어는 자동 감지되며, `--lang go|python|typescript`로 지정 가능. [toulmin](https://github.com/park-jun-woo/toulmin) 논증 엔진 기반 — 룰은 backing 기반 범용 함수, 예외는 그래프의 defeat로 선언.
+프로젝트 루트에 `go.mod`(Go), `pyproject.toml`(Python), `package.json`(TypeScript), `.csproj`/`.sln`(C#), `pom.xml`/`build.gradle`(Java), `Cargo.toml`(Rust) 중 하나와 `codebook.yaml` 필수. 읽기 전용. 위반 시 종료 코드 1. `.ffignore` 적용. 언어는 자동 감지되며, `--lang go|python|typescript|csharp|java|rust`로 지정 가능. [toulmin](https://github.com/park-jun-woo/toulmin) 논증 엔진 기반 — 룰은 backing 기반 범용 함수, 예외는 그래프의 defeat로 선언.
 
 ### chain — 호출 관계 추적
 
@@ -243,7 +243,7 @@ func CheckOneFileOneFunc(gf *model.GoFile) []model.Violation {
 | `//ff:why` | 설계 결정 — 왜 이렇게 만들었는가 | 아니오 |
 | `//ff:checked` | LLM 검증 서명 | 자동 (`filefunc llmc`) |
 
-Python은 `# ff:func`, `# ff:what` 등을 사용. TypeScript는 `// ff:func`, `// ff:what` 등을 사용.
+Python은 `# ff:func`, `# ff:what` 등을 사용. TypeScript·C#·Java·Rust는 `// ff:func`, `// ff:what` 등을 사용.
 
 ## 코드북
 

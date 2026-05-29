@@ -18,6 +18,12 @@ func BuildGraphForLang(root string, lang string) (*chain.CallGraph, []model.Sour
 		return BuildGraphPython(root)
 	case "typescript":
 		return BuildGraphTypeScript(root)
+	case "csharp":
+		return BuildGraphCSharp(root)
+	case "java":
+		return BuildGraphJava(root)
+	case "rust":
+		return BuildGraphRust(root)
 	default:
 		return nil, nil, fmt.Errorf("unsupported language: %s", lang)
 	}

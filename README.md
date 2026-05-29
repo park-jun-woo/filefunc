@@ -7,7 +7,7 @@
 
 **An AI agent reads `check_nesting_depth.go` and gets exactly one function. No scrolling past 19 irrelevant helpers in `utils.go`.**
 
-A code structure convention and CLI toolchain for LLM-native development in Go, Python, and TypeScript — backend services, CLI tools, code generators, and SSOT validators. Not intended for algorithm libraries or low-level systems programming.
+A code structure convention and CLI toolchain for LLM-native development in Go, Python, TypeScript, C#, Java, and Rust — backend services, CLI tools, code generators, and SSOT validators. Not intended for algorithm libraries or low-level systems programming.
 
 ---
 
@@ -56,10 +56,10 @@ Or build from source:
 ```bash
 git clone https://github.com/park-jun-woo/filefunc.git
 cd filefunc
-go build ./cmd/filefunc/
+CGO_ENABLED=1 go build ./cmd/filefunc/
 ```
 
-Requires Go 1.18+.
+Requires Go 1.20+ and a C compiler (gcc/clang). C#, Java, and Rust parsing uses [tree-sitter](https://tree-sitter.github.io/) via cgo, so `CGO_ENABLED=1` and a working C toolchain are required to build. There is no runtime dependency — the grammars are compiled into the binary (no node/python3/dotnet/jdk/cargo needed at runtime).
 
 ---
 
@@ -110,7 +110,7 @@ filefunc validate --lang python      # language override
 [PASS] 127 files checked, 0 violations
 ```
 
-Project root must contain `go.mod` (Go), `pyproject.toml` (Python), or `package.json` (TypeScript) and `codebook.yaml`. Read-only. Exit code 1 on violations. Respects `.ffignore`. Language is auto-detected; override with `--lang go|python|typescript`. Powered by [toulmin](https://github.com/park-jun-woo/toulmin) argumentation engine — rules are generic functions with backing-based judgment criteria, exceptions are defeats in a graph.
+Project root must contain `go.mod` (Go), `pyproject.toml` (Python), `package.json` (TypeScript), `.csproj`/`.sln` (C#), `pom.xml`/`build.gradle` (Java), or `Cargo.toml` (Rust), plus `codebook.yaml`. Read-only. Exit code 1 on violations. Respects `.ffignore`. Language is auto-detected; override with `--lang go|python|typescript|csharp|java|rust`. Powered by [toulmin](https://github.com/park-jun-woo/toulmin) argumentation engine — rules are generic functions with backing-based judgment criteria, exceptions are defeats in a graph.
 
 ### chain — Trace call relationships
 
@@ -243,7 +243,7 @@ func CheckOneFileOneFunc(gf *model.GoFile) []model.Violation {
 | `//ff:why` | Design decision — why it's this way | No |
 | `//ff:checked` | LLM verification signature | Auto (`filefunc llmc`) |
 
-Python uses `# ff:func`, `# ff:what`, etc. TypeScript uses `// ff:func`, `// ff:what`, etc.
+Python uses `# ff:func`, `# ff:what`, etc. TypeScript, C#, Java, and Rust use `// ff:func`, `// ff:what`, etc.
 
 ## Codebook
 

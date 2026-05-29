@@ -14,6 +14,12 @@ func selectGraph(sf model.SourceFile) *toulmin.Graph {
 		return PythonValidateGraph
 	case "typescript":
 		return TypeScriptValidateGraph
+	case "csharp":
+		return CSharpValidateGraph
+	case "java":
+		return JavaValidateGraph
+	case "rust":
+		return RustValidateGraph
 	default:
 		return ValidateGraph
 	}
