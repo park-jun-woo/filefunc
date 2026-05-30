@@ -18,4 +18,13 @@ func TestAnnotationPrefixForLang(t *testing.T) {
 	if got := AnnotationPrefixForLang(&model.GoFile{}); got != "//ff:" {
 		t.Errorf("go = %q, want %q", got, "//ff:")
 	}
+	if got := AnnotationPrefixForLang(&model.CSharpFile{}); got != "//ff:" {
+		t.Errorf("csharp = %q, want %q", got, "//ff:")
+	}
+	if got := AnnotationPrefixForLang(&model.JavaFile{}); got != "//ff:" {
+		t.Errorf("java = %q, want %q", got, "//ff:")
+	}
+	if got := AnnotationPrefixForLang(&model.RustFile{}); got != "//ff:" {
+		t.Errorf("rust = %q, want %q", got, "//ff:")
+	}
 }

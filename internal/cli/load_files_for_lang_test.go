@@ -26,6 +26,21 @@ func TestLoadFilesForLang(t *testing.T) {
 		t.Errorf("typescript: unexpected error %v", err)
 	}
 
+	// csharp branch: empty dir (no .cs files)
+	if _, err := LoadFilesForLang(t.TempDir(), "csharp", nil); err != nil {
+		t.Errorf("csharp: unexpected error %v", err)
+	}
+
+	// java branch: empty dir (no .java files)
+	if _, err := LoadFilesForLang(t.TempDir(), "java", nil); err != nil {
+		t.Errorf("java: unexpected error %v", err)
+	}
+
+	// rust branch: empty dir (no .rs files)
+	if _, err := LoadFilesForLang(t.TempDir(), "rust", nil); err != nil {
+		t.Errorf("rust: unexpected error %v", err)
+	}
+
 	// default branch: unsupported language → error
 	if _, err := LoadFilesForLang(t.TempDir(), "ruby", nil); err == nil {
 		t.Error("expected error for unsupported language")

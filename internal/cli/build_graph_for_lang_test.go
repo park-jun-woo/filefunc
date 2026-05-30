@@ -23,6 +23,18 @@ func TestBuildGraphForLang(t *testing.T) {
 		t.Errorf("typescript dispatch error: %v", err)
 	}
 
+	if _, _, err := BuildGraphForLang(t.TempDir(), "csharp"); err != nil {
+		t.Errorf("csharp dispatch error: %v", err)
+	}
+
+	if _, _, err := BuildGraphForLang(t.TempDir(), "java"); err != nil {
+		t.Errorf("java dispatch error: %v", err)
+	}
+
+	if _, _, err := BuildGraphForLang(t.TempDir(), "rust"); err != nil {
+		t.Errorf("rust dispatch error: %v", err)
+	}
+
 	if _, _, err := BuildGraphForLang(tmp, "ruby"); err == nil {
 		t.Error("expected error for unsupported language")
 	}

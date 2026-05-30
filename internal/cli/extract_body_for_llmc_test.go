@@ -52,4 +52,40 @@ func TestExtractBodyForLlmc(t *testing.T) {
 	if body := ExtractBodyForLlmc(tsStub); body == "" {
 		t.Errorf("typescript valid: expected non-empty body")
 	}
+
+	// csharp branch: missing path → "", valid file → non-empty body
+	csMissing := langStub{GoFile: &model.GoFile{Path: filepath.Join(tmp, "missing.cs")}, lang: "csharp"}
+	if body := ExtractBodyForLlmc(csMissing); body != "" {
+		t.Errorf("csharp missing: got %q, want empty", body)
+	}
+	csFile := filepath.Join(tmp, "x.cs")
+	os.WriteFile(csFile, []byte("public class C {\n  public int Add() {\n    return 1;\n  }\n}\n"), 0644)
+	csStub := langStub{GoFile: &model.GoFile{Path: csFile}, lang: "csharp"}
+	if body := ExtractBodyForLlmc(csStub); body == "" {
+		t.Errorf("csharp valid: expected non-empty body")
+	}
+
+	// java branch: missing path → "", valid file → non-empty body
+	javaMissing := langStub{GoFile: &model.GoFile{Path: filepath.Join(tmp, "Missing.java")}, lang: "java"}
+	if body := ExtractBodyForLlmc(javaMissing); body != "" {
+		t.Errorf("java missing: got %q, want empty", body)
+	}
+	javaFile := filepath.Join(tmp, "X.java")
+	os.WriteFile(javaFile, []byte("class X {\n  int add() {\n    return 1;\n  }\n}\n"), 0644)
+	javaStub := langStub{GoFile: &model.GoFile{Path: javaFile}, lang: "java"}
+	if body := ExtractBodyForLlmc(javaStub); body == "" {
+		t.Errorf("java valid: expected non-empty body")
+	}
+
+	// rust branch: missing path → "", valid file → non-empty body
+	rustMissing := langStub{GoFile: &model.GoFile{Path: filepath.Join(tmp, "missing.rs")}, lang: "rust"}
+	if body := ExtractBodyForLlmc(rustMissing); body != "" {
+		t.Errorf("rust missing: got %q, want empty", body)
+	}
+	rustFile := filepath.Join(tmp, "x.rs")
+	os.WriteFile(rustFile, []byte("fn add() -> i32 {\n    1\n}\n"), 0644)
+	rustStub := langStub{GoFile: &model.GoFile{Path: rustFile}, lang: "rust"}
+	if body := ExtractBodyForLlmc(rustStub); body == "" {
+		t.Errorf("rust valid: expected non-empty body")
+	}
 }

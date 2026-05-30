@@ -20,6 +20,18 @@ func TestPullModel(t *testing.T) {
 		t.Errorf("success: unexpected error %v", err)
 	}
 
+	// success — verify the request hits the /api/pull path
+	pathSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/pull" {
+			t.Errorf("path = %q, want /api/pull", r.URL.Path)
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer pathSrv.Close()
+	if err := PullModel(pathSrv.URL, "m"); err != nil {
+		t.Errorf("path check: unexpected error %v", err)
+	}
+
 	// non-200 with body
 	bad := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no such model", http.StatusNotFound)

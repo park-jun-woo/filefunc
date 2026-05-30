@@ -29,10 +29,22 @@ func TestBuildFeaturePrompt(t *testing.T) {
 	if _, ok := got["features"]; !ok {
 		t.Error("output missing features key")
 	}
+	if _, ok := got["task"]; !ok {
+		t.Error("output missing task key")
+	}
+	if _, ok := got["format"]; !ok {
+		t.Error("output missing format key")
+	}
 
 	// empty codebook feature map still yields valid JSON
 	empty := &model.Codebook{Required: map[string]map[string]string{}}
 	if out := BuildFeaturePrompt("q", empty); out == "" {
 		t.Error("BuildFeaturePrompt with empty codebook returned empty string")
+	}
+
+	// nil feature map (missing "feature" key) — features marshals as null, still valid
+	noFeat := &model.Codebook{Required: map[string]map[string]string{"type": {"rule": "x"}}}
+	if out := BuildFeaturePrompt("q", noFeat); out == "" {
+		t.Error("BuildFeaturePrompt with no feature key returned empty string")
 	}
 }

@@ -47,4 +47,12 @@ impl Point {
 	if r.IsTest {
 		t.Error("IsTest = true, want false")
 	}
+
+	empty, err := parseRustSource("/proj/src/empty.rs", []byte("const ONLY: i32 = 1;\n"))
+	if err != nil {
+		t.Fatalf("parseRustSource empty: %v", err)
+	}
+	if empty.BodyHash != "" {
+		t.Errorf("BodyHash = %q, want empty when no function_item", empty.BodyHash)
+	}
 }

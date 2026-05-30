@@ -30,4 +30,20 @@ func TestExtractFuncSourceCSharp(t *testing.T) {
 	if !strings.Contains(out, "return a + b;") {
 		t.Errorf("missing body in %q", out)
 	}
+
+	// no function: empty string
+	empty := filepath.Join(dir, "Empty.cs")
+	os.WriteFile(empty, []byte("public class Empty {}\n"), 0644)
+	out, err = ExtractFuncSourceCSharp(empty)
+	if err != nil {
+		t.Fatalf("ExtractFuncSourceCSharp empty: %v", err)
+	}
+	if out != "" {
+		t.Errorf("expected empty output, got %q", out)
+	}
+
+	// read error: nonexistent file
+	if _, err := ExtractFuncSourceCSharp(filepath.Join(dir, "nope.cs")); err == nil {
+		t.Error("expected error for nonexistent file")
+	}
 }

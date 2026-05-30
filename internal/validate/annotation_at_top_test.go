@@ -25,4 +25,9 @@ func TestAnnotationAtTop(t *testing.T) {
 	// clean file again to exercise the var/type seenCode branches without violation
 	expectNoViolation(t,
 		ruleViolations(AnnotationAtTop, mustParse(t, "testdata/clean.go"), nil, nil))
+
+	// a line longer than bufio.Scanner's 64KB buffer makes scanner.Err return
+	// bufio.ErrTooLong; AnnotationAtTop returns (false, err) → no violation
+	expectNoViolation(t,
+		ruleViolations(AnnotationAtTop, &model.GoFile{Path: "testdata/huge_line.go"}, nil, nil))
 }

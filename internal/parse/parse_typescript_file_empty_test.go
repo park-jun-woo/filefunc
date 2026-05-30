@@ -17,6 +17,9 @@ func TestParseTypeScriptFileEmpty(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseTypeScriptFile failed: %v", err)
 	}
+	if tf == nil {
+		t.Fatal("ParseTypeScriptFile returned nil for a valid path")
+	}
 
 	if len(tf.Funcs) != 0 {
 		t.Errorf("Funcs = %v, want []", tf.Funcs)

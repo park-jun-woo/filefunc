@@ -16,4 +16,9 @@ func TestFindGoMod(t *testing.T) {
 	if got != tmp+"/go.mod" {
 		t.Errorf("FindGoMod = %q, want %q", got, tmp+"/go.mod")
 	}
+
+	// target is the directory that directly holds go.mod (depth 0)
+	if got := FindGoMod(tmp); got != tmp+"/go.mod" {
+		t.Errorf("FindGoMod(root) = %q, want %q", got, tmp+"/go.mod")
+	}
 }

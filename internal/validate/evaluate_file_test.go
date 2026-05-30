@@ -15,6 +15,10 @@ func TestEvaluateFile(t *testing.T) {
 	if len(violations) == 0 {
 		t.Errorf("expected at least one violation for multi-func file, got none")
 	}
+	// the first collected violation must carry the file path it was raised for
+	if len(violations) > 0 && violations[0].File != "multi.go" {
+		t.Errorf("violation File = %q, want multi.go", violations[0].File)
+	}
 
 	// const-only file (no funcs, no types) → exempt, no violations
 	constOnly := &model.GoFile{Path: "const_only.go", Vars: []string{"X"}}

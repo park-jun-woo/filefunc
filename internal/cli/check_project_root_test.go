@@ -17,6 +17,13 @@ func TestCheckProjectRoot(t *testing.T) {
 		t.Error("expected error for missing go.mod")
 	}
 
+	// path exists but is a file, not a directory → must error
+	file := tmp + "/afile"
+	os.WriteFile(file, []byte("x"), 0644)
+	if err := CheckProjectRoot(file); err == nil {
+		t.Error("expected error for non-directory path")
+	}
+
 	os.WriteFile(tmp+"/go.mod", []byte("module test"), 0644)
 	if err := CheckProjectRoot(tmp); err == nil {
 		t.Error("expected error for missing codebook.yaml")

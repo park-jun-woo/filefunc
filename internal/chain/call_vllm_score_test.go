@@ -19,6 +19,15 @@ func TestCallVLLMScore(t *testing.T) {
 		t.Fatalf("ok: score=%v err=%v", score, err)
 	}
 
+	// multi-element data: only the first score is returned
+	multiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"data":[{"index":0,"score":0.42},{"index":1,"score":0.9}]}`))
+	}))
+	defer multiSrv.Close()
+	if score, err := callVLLMScore(multiSrv.URL, "m", "q", "d"); err != nil || score != 0.42 {
+		t.Fatalf("multi: score=%v err=%v, want 0.42", score, err)
+	}
+
 	// non-200
 	errSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)

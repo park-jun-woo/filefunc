@@ -23,4 +23,18 @@ func TestParsePythonFiles(t *testing.T) {
 	if _, err := ParsePythonFiles([]string{"testdata/does_not_exist.py"}); err == nil {
 		t.Error("expected error for missing file")
 	}
+
+	t.Run("exec_failure", func(t *testing.T) {
+		t.Setenv("PATH", "/nonexistent-path-for-test")
+		if _, err := ParsePythonFiles([]string{"testdata/simple_func.py"}); err == nil {
+			t.Error("expected error when python3 is unavailable")
+		}
+	})
+
+	t.Run("tempdir_failure", func(t *testing.T) {
+		t.Setenv("TMPDIR", "/nonexistent-dir-xyz/sub")
+		if _, err := ParsePythonFiles([]string{"testdata/simple_func.py"}); err == nil {
+			t.Error("expected error when temp dir cannot be created")
+		}
+	})
 }

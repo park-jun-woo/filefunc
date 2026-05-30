@@ -31,4 +31,18 @@ func TestParseTypeScriptFiles(t *testing.T) {
 	if _, err := ParseTypeScriptFiles([]string{"testdata/does_not_exist.ts"}, root); err == nil {
 		t.Error("expected error for missing file")
 	}
+
+	t.Run("exec_failure", func(t *testing.T) {
+		t.Setenv("PATH", "/nonexistent-path-for-test")
+		if _, err := ParseTypeScriptFiles([]string{"testdata/simple_func.ts"}, root); err == nil {
+			t.Error("expected error when node is unavailable")
+		}
+	})
+
+	t.Run("tempdir_failure", func(t *testing.T) {
+		t.Setenv("TMPDIR", "/nonexistent-dir-xyz/sub")
+		if _, err := ParseTypeScriptFiles([]string{"testdata/simple_func.ts"}, root); err == nil {
+			t.Error("expected error when temp dir cannot be created")
+		}
+	})
 }

@@ -42,4 +42,12 @@ func TestLoadTypeScriptFiles(t *testing.T) {
 	if _, err := LoadTypeScriptFiles(filepath.Join(tmp, "does-not-exist"), nil); err == nil {
 		t.Error("expected error for nonexistent root")
 	}
+
+	// ignore pattern excludes the only .ts file → empty result, no error
+	ignored := t.TempDir()
+	os.Symlink(repoNodeModules, filepath.Join(ignored, "node_modules"))
+	os.WriteFile(filepath.Join(ignored, "skip.ts"), []byte("function z(){}\n"), 0644)
+	if files, err := LoadTypeScriptFiles(ignored, []string{"skip.ts"}); err != nil || len(files) != 0 {
+		t.Errorf("ignore pattern: files=%d err=%v, want 0 files no error", len(files), err)
+	}
 }

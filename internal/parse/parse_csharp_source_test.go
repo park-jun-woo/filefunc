@@ -46,4 +46,13 @@ func TestParseCSharpSourceExtraction(t *testing.T) {
 	if r.BodyHash == "" {
 		t.Error("BodyHash empty")
 	}
+	if r.Path != "testdata/calculator.cs" {
+		t.Errorf("Path = %q, want testdata/calculator.cs", r.Path)
+	}
+	if r.Lines < 10 {
+		t.Errorf("Lines = %d, want >= 10", r.Lines)
+	}
+	if r.Control == "" {
+		t.Error("Control empty")
+	}
 }

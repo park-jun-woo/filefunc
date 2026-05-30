@@ -21,6 +21,15 @@ func TestOllamaProviderGenerate(t *testing.T) {
 		t.Errorf("success: got %q, %v; want hello, nil", got, err)
 	}
 
+	// success with empty response field → empty string, no error
+	emptyResp := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"response":""}`))
+	}))
+	defer emptyResp.Close()
+	if got, err := (&OllamaProvider{Endpoint: emptyResp.URL, Model: "m"}).Generate("hi"); err != nil || got != "" {
+		t.Errorf("empty response: got %q, %v; want \"\", nil", got, err)
+	}
+
 	// non-200 status
 	bad := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "boom", http.StatusInternalServerError)

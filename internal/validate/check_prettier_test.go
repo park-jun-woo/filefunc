@@ -48,4 +48,17 @@ func TestCheckPrettier(t *testing.T) {
 	if ok != nil {
 		t.Errorf("clean run: expected nil, got %v", ok)
 	}
+
+	// stub prettier reporting multiple [warn] files plus a non-file noise line:
+	// only the file lines become violations.
+	multi := "#!/bin/sh\necho \"Checking formatting...\"\necho \"[warn] a.ts\"\necho \"[warn] b.ts\"\necho \"[warn] Code style issues found in the above file.\"\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(dir, "prettier"), []byte(multi), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	os.Setenv("PATH", dir)
+	many := CheckPrettier([]string{"a.ts", "b.ts"})
+	os.Setenv("PATH", orig)
+	if len(many) != 2 || many[0].File != "a.ts" || many[1].File != "b.ts" {
+		t.Errorf("multi run: expected violations for a.ts and b.ts, got %v", many)
+	}
 }
