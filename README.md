@@ -1,6 +1,6 @@
 # filefunc
 
-[![version](https://img.shields.io/badge/version-v0.2.0-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
+[![version](https://img.shields.io/badge/version-v0.3.0-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/filefunc)](https://skills.sh/park-jun-woo/filefunc)
 
@@ -276,15 +276,31 @@ Codebook format rules (C1-C4) in [`rulebook.md`](rulebook.md). Codebook is valid
 
 ## .ffignore
 
-Exclude paths from all filefunc commands. Place `.ffignore` in the project root (next to `go.mod`). Same syntax as `.gitignore`. Supports path-based patterns.
+Exclude paths from all filefunc commands (validate, chain, context, llmc) in every supported language. Place `.ffignore` in the project root (next to `go.mod`). It follows the `.gitignore` pattern format (`git help gitignore`, PATTERN FORMAT), evaluated against paths relative to the project root.
 
 ```
 # Example .ffignore
 vendor/
 *.pb.go
 *_gen.go
-internal/legacy/
+/build/
+internal/legacy/**
+!internal/legacy/keep.go
 ```
+
+| Syntax | Meaning |
+|---|---|
+| blank line, `# comment` | ignored |
+| `\#x`, `\!x` | literal leading `#` / `!` |
+| trailing spaces | ignored unless escaped as `\ ` |
+| `!pattern` | re-include what an earlier pattern excluded; the last matching pattern wins |
+| `name` (no `/`) | matches a file or directory name at any depth |
+| `/name`, `a/b` (leading or middle `/`) | anchored to the project root |
+| `name/` (trailing `/`) | matches directories only |
+| `*`, `?`, `[abc]`, `[!a]`, `[a-z]`, `[[:digit:]]` | glob within one path component (never crosses `/`) |
+| `**/x`, `a/**`, `a/**/b` | `x` at any depth / everything inside `a` / zero or more directories between |
+
+A file inside an excluded directory cannot be re-included with `!` (as in git: excluded directories are not descended into). Use `dir/*` + `!dir/keep.go` instead of `dir/` + `!dir/keep.go`. Only the root `.ffignore` is read — no nested `.ffignore` files, no global excludes. Invalid patterns (e.g. an unterminated `[`) match nothing.
 
 Optional. If absent, nothing is excluded.
 

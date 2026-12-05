@@ -5,18 +5,14 @@ package walk
 import "testing"
 
 func TestMatchFFIgnore(t *testing.T) {
-	patterns := []string{"vendor/", "*.log"}
-
-	// matches a dir pattern
-	if !MatchFFIgnore("vendor", "vendor", true, patterns) {
+	rules := compileFFIgnore([]string{"vendor/", "*.log"})
+	if !matchFFIgnore("vendor", true, rules) {
 		t.Error("expected vendor/ to match vendor dir")
 	}
-	// matches a glob pattern
-	if !MatchFFIgnore("a/b.log", "b.log", false, patterns) {
-		t.Error("expected *.log to match b.log")
+	if !matchFFIgnore("a/b.log", false, rules) {
+		t.Error("expected *.log to match a/b.log")
 	}
-	// no pattern matches
-	if MatchFFIgnore("a/main.go", "main.go", false, patterns) {
+	if matchFFIgnore("a/main.go", false, rules) {
 		t.Error("expected main.go not to match any pattern")
 	}
 }

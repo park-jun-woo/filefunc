@@ -9,7 +9,7 @@ description: >
 license: MIT
 metadata:
   author: park-jun-woo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # filefunc — One file, one concept. Code structure convention and CLI for LLM-native development

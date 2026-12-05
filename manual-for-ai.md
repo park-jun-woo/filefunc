@@ -112,13 +112,21 @@ Exit code 1 on violations. Zero violations required before committing.
 
 ### .ffignore
 
-Place in project root. Same syntax as `.gitignore`. Excludes paths from all commands.
+Place in project root. Excludes paths from all commands and languages. Follows the `.gitignore` PATTERN FORMAT, with paths relative to the project root; only the root `.ffignore` is read.
 
 ```
 vendor/
 *.pb.go
 *_gen.go
+/build/
+internal/legacy/*
+!internal/legacy/keep.go
 ```
+
+- `#` comment, blank lines ignored; `\#`, `\!` escape; trailing spaces ignored unless `\ `.
+- `!pat` re-includes; the last matching pattern wins. A file inside an excluded directory (`dir/`) cannot be re-included — use `dir/*` then `!dir/file`.
+- Leading or middle `/` anchors to the root; no `/` matches a name at any depth; trailing `/` matches directories only.
+- `*`, `?`, `[...]` (`[!...]` negates) never cross `/`. `**/x` any depth, `a/**` everything inside `a`, `a/**/b` zero or more dirs between.
 
 ---
 

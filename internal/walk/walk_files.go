@@ -9,8 +9,10 @@ import (
 )
 
 // WalkFiles recursively walks a directory and returns file paths matching the given extension.
-// Skips testdata directories and paths matching ignorePatterns.
+// Skips testdata directories and paths excluded by ignorePatterns (.ffignore lines,
+// gitignore syntax, relative to root). Excluded directories are not descended into.
 func WalkFiles(root string, ext string, ignorePatterns []string) ([]string, error) {
+	rules := compileFFIgnore(ignorePatterns)
 	var files []string
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
@@ -19,7 +21,7 @@ func WalkFiles(root string, ext string, ignorePatterns []string) ([]string, erro
 		if info.IsDir() && info.Name() == "testdata" {
 			return filepath.SkipDir
 		}
-		if MatchFFIgnore(path, info.Name(), info.IsDir(), ignorePatterns) {
+		if isFFIgnored(root, path, info.IsDir(), rules) {
 			if info.IsDir() {
 				return filepath.SkipDir
 			}

@@ -1,6 +1,6 @@
 # filefunc
 
-[![version](https://img.shields.io/badge/version-v0.2.0-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
+[![version](https://img.shields.io/badge/version-v0.3.0-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/filefunc)](https://skills.sh/park-jun-woo/filefunc)
 
@@ -276,15 +276,31 @@ optional:
 
 ## .ffignore
 
-모든 filefunc 명령에서 경로를 제외. 프로젝트 루트(`go.mod` 옆)에 `.ffignore` 배치. `.gitignore`와 동일 문법. 경로 기반 패턴 지원.
+모든 filefunc 명령(validate, chain, context, llmc)에서, 지원하는 모든 언어에 대해 경로를 제외. 프로젝트 루트(`go.mod` 옆)에 `.ffignore` 배치. `.gitignore` 패턴 형식(`git help gitignore`의 PATTERN FORMAT)을 따르며, 프로젝트 루트 기준 상대 경로로 판정한다.
 
 ```
 # .ffignore 예시
 vendor/
 *.pb.go
 *_gen.go
-internal/legacy/
+/build/
+internal/legacy/**
+!internal/legacy/keep.go
 ```
+
+| 문법 | 뜻 |
+|---|---|
+| 빈 줄, `# 주석` | 무시 |
+| `\#x`, `\!x` | 맨 앞의 `#`·`!`를 글자 그대로 |
+| 끝 공백 | 무시. `\ `로 이스케이프하면 남김 |
+| `!패턴` | 앞 패턴이 제외한 것을 다시 포함. 마지막에 맞은 패턴이 이긴다 |
+| `name` (`/` 없음) | 어느 깊이의 파일·디렉토리 이름에도 맞음 |
+| `/name`, `a/b` (앞이나 중간에 `/`) | 프로젝트 루트에 고정 |
+| `name/` (끝 `/`) | 디렉토리에만 맞음 |
+| `*`, `?`, `[abc]`, `[!a]`, `[a-z]`, `[[:digit:]]` | 경로 단계 하나 안의 glob (`/`를 넘지 않음) |
+| `**/x`, `a/**`, `a/**/b` | 어느 깊이의 `x` / `a` 안의 모든 것 / 사이에 디렉토리 0개 이상 |
+
+제외된 디렉토리 안의 파일은 `!`로 되살릴 수 없다(git과 같다. 제외한 디렉토리 안으로 내려가지 않는다). `dir/` + `!dir/keep.go` 대신 `dir/*` + `!dir/keep.go`를 쓴다. 루트의 `.ffignore` 한 파일만 읽는다(하위 디렉토리의 `.ffignore`, 전역 제외 파일 없음). 잘못된 패턴(닫히지 않은 `[` 등)은 아무것도 맞추지 않는다.
 
 선택 사항. 없으면 제외 없음.
 
