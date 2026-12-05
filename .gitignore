@@ -36,6 +36,8 @@ CLAUDE.md
 
 # tsma session
 .tsma/
+session.json
+tsma-results.jsonl
 
 # Local reports
 reports/
