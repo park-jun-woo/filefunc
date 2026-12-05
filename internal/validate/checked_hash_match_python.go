@@ -6,37 +6,38 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// CheckedHashMatchPython returns (true, []model.Violation) if the Python file
+// CheckedHashMatchPython returns (+1, []model.Violation) if the Python file
 // has a checked hash annotation that does not match PythonFile.BodyHash.
-func CheckedHashMatchPython(claim any, ground any, backing any) (bool, any) {
-	g := ground.(*ValidateGround)
+func CheckedHashMatchPython(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	g := groundOf(ctx, specs)
 	if !g.HasChecked {
-		return false, nil
+		return -1.0, nil
 	}
 	sf := g.File
 	pf, ok := sf.(*model.PythonFile)
 	if !ok {
-		return false, nil
+		return -1.0, nil
 	}
 	ann := pf.GetAnnotation()
 	if ann == nil || len(ann.Checked) == 0 {
-		return false, nil
+		return -1.0, nil
 	}
 
 	savedHash := ann.Checked["hash"]
 	if savedHash == "" {
-		return false, nil
+		return -1.0, nil
 	}
 
 	if savedHash != pf.BodyHash {
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    pf.GetPath(),
 			Rule:    "A7",
 			Level:   "ERROR",
 			Message: fmt.Sprintf("checked hash mismatch: saved=%s current=%s (run filefunc llmc to re-verify)", savedHash, pf.BodyHash),
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

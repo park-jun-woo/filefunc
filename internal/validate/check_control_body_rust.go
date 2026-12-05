@@ -6,15 +6,16 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// CheckControlBodyRust returns (true, []model.Violation) if a Rust control body's
+// CheckControlBodyRust returns (+1, []model.Violation) if a Rust control body's
 // PURE lines exceed 10. Uses pre-computed Q4Violations from the tree-sitter parse step.
-func CheckControlBodyRust(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+func CheckControlBodyRust(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 	rf, ok := sf.(*model.RustFile)
 	if !ok {
-		return false, nil
+		return -1.0, nil
 	}
 
 	var violations []model.Violation
@@ -31,7 +32,7 @@ func CheckControlBodyRust(claim any, ground any, backing any) (bool, any) {
 	}
 
 	if len(violations) > 0 {
-		return true, violations
+		return 1.0, violations
 	}
-	return false, nil
+	return -1.0, nil
 }

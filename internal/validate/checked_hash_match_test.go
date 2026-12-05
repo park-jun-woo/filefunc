@@ -13,25 +13,25 @@ func TestCheckedHashMatch(t *testing.T) {
 	path := "testdata/checked_hash_mismatch.go"
 
 	// HasChecked false → (false, nil)
-	if ok, _ := CheckedHashMatch(path, &ValidateGround{File: mustParse(t, path)}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatch, &ValidateGround{File: mustParse(t, path)}, nil); ok {
 		t.Error("HasChecked false: expected ok=false")
 	}
 
 	// no Checked annotation → (false, nil)
 	noChecked := &model.GoFile{Path: path, Annotation: &model.Annotation{}}
-	if ok, _ := CheckedHashMatch(path, &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatch, &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
 		t.Error("no checked: expected ok=false")
 	}
 
 	// empty saved hash → (false, nil)
 	emptyHash := &model.GoFile{Path: path, Annotation: &model.Annotation{Checked: map[string]string{"hash": ""}}}
-	if ok, _ := CheckedHashMatch(path, &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatch, &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
 		t.Error("empty hash: expected ok=false")
 	}
 
 	// CalcBodyHash error (missing file) → (false, nil)
 	badPath := &model.GoFile{Path: "testdata/does_not_exist.go", Annotation: &model.Annotation{Checked: map[string]string{"hash": "deadbeef"}}}
-	if ok, _ := CheckedHashMatch(badPath, &ValidateGround{File: badPath, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatch, &ValidateGround{File: badPath, HasChecked: true}, nil); ok {
 		t.Error("bad path: expected ok=false")
 	}
 
@@ -44,7 +44,7 @@ func TestCheckedHashMatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	match := &model.GoFile{Path: path, Annotation: &model.Annotation{Checked: map[string]string{"hash": current}}}
-	if ok, _ := CheckedHashMatch(path, &ValidateGround{File: match, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatch, &ValidateGround{File: match, HasChecked: true}, nil); ok {
 		t.Error("hash match: expected ok=false")
 	}
 }

@@ -2,11 +2,14 @@
 //ff:what test: ruleViolations
 package validate
 
-import "github.com/park-jun-woo/filefunc/internal/model"
+import (
+	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+)
 
-func ruleViolations(fn func(any, any, any) (bool, any), sf model.SourceFile, cb *model.Codebook, backing any) []model.Violation {
+func ruleViolations(fn func(toulmin.Context, toulmin.Specs) (float64, any), sf model.SourceFile, cb *model.Codebook, backing toulmin.Spec) []model.Violation {
 	g := &ValidateGround{File: sf, Codebook: cb, HasChecked: true}
-	ok, ev := fn(sf.GetPath(), g, backing)
+	ok, ev := callRule(fn, g, backing)
 	if !ok || ev == nil {
 		return nil
 	}

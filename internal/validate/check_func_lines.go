@@ -8,18 +8,19 @@ import (
 	"go/token"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// CheckFuncLines returns (true, []model.Violation) if the file violates Q2 or Q3.
+// CheckFuncLines returns (+1, []model.Violation) if the file violates Q2 or Q3.
 // Q2: func > 1000 lines → ERROR.
 // Q3: control=sequence func > 100 lines → ERROR.
-func CheckFuncLines(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+func CheckFuncLines(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, sf.GetPath(), nil, 0)
 	if err != nil {
-		return false, nil
+		return -1.0, nil
 	}
 
 	q3Limit, q3Applies := Q3Limit(sf)
@@ -34,7 +35,7 @@ func CheckFuncLines(claim any, ground any, backing any) (bool, any) {
 	}
 
 	if len(violations) > 0 {
-		return true, violations
+		return 1.0, violations
 	}
-	return false, nil
+	return -1.0, nil
 }

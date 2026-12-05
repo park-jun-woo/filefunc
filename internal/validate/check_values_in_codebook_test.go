@@ -17,18 +17,18 @@ func TestCheckValuesInCodebook(t *testing.T) {
 	}
 
 	// all values present in codebook → (false, nil)
-	ok, ev := checkValuesInCodebook(&model.GoFile{
+	ok, ev := holds(checkValuesInCodebook(&model.GoFile{
 		Annotation: &model.Annotation{Func: map[string]string{"feature": "validate"}},
-	}, cb, "A2")
+	}, cb, "A2"))
 	if ok || ev != nil {
 		t.Errorf("valid func value: expected (false, nil), got (%v, %v)", ok, ev)
 	}
 
 	// func value not in codebook → A2 violation
-	ok, ev = checkValuesInCodebook(&model.GoFile{
+	ok, ev = holds(checkValuesInCodebook(&model.GoFile{
 		Path:       "x.go",
 		Annotation: &model.Annotation{Func: map[string]string{"feature": "nope"}},
-	}, cb, "A2")
+	}, cb, "A2"))
 	if !ok {
 		t.Fatal("bad func value: expected violation")
 	}
@@ -37,10 +37,10 @@ func TestCheckValuesInCodebook(t *testing.T) {
 	}
 
 	// type value not in codebook → A2 violation
-	ok, ev = checkValuesInCodebook(&model.GoFile{
+	ok, ev = holds(checkValuesInCodebook(&model.GoFile{
 		Path:       "y.go",
 		Annotation: &model.Annotation{Type: map[string]string{"type": "bogus"}},
-	}, cb, "A2")
+	}, cb, "A2"))
 	if !ok {
 		t.Fatal("bad type value: expected violation")
 	}

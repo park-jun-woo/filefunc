@@ -34,4 +34,10 @@ func TestEvaluateFile(t *testing.T) {
 	if got := evaluateFile(deep, nil, &ValidateGround{File: deep}); len(got) == 0 {
 		t.Errorf("expected violations for deep nesting file, got none")
 	}
+
+	// nil ground → rule panics inside the engine → single EVAL violation
+	got := evaluateFile(multi, nil, nil)
+	if len(got) != 1 || got[0].Rule != "EVAL" || got[0].File != "multi.go" {
+		t.Errorf("nil ground: expected one EVAL violation for multi.go, got %v", got)
+	}
 }

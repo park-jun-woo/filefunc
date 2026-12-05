@@ -6,15 +6,16 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// CheckFuncLinesTypeScript returns (true, []model.Violation) if the TypeScript file violates Q2 or Q3.
+// CheckFuncLinesTypeScript returns (+1, []model.Violation) if the TypeScript file violates Q2 or Q3.
 // Q2: func > 1000 lines. Q3: control=sequence func > 100 lines.
-func CheckFuncLinesTypeScript(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+func CheckFuncLinesTypeScript(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 	tf, ok := sf.(*model.TypeScriptFile)
 	if !ok {
-		return false, nil
+		return -1.0, nil
 	}
 
 	q3Limit, q3Applies := Q3Limit(sf)
@@ -41,7 +42,7 @@ func CheckFuncLinesTypeScript(claim any, ground any, backing any) (bool, any) {
 	}
 
 	if len(violations) > 0 {
-		return true, violations
+		return 1.0, violations
 	}
-	return false, nil
+	return -1.0, nil
 }

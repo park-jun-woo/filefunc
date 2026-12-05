@@ -9,7 +9,7 @@ import (
 	"github.com/park-jun-woo/filefunc/internal/model"
 )
 
-func checkForbiddenControlTypeScript(tf *model.TypeScriptFile, b *ControlMatchBacking) (bool, any) {
+func checkForbiddenControlTypeScript(tf *model.TypeScriptFile, b *ControlMatchBacking) (float64, any) {
 	for _, kind := range strings.Split(b.MustNotHave, "|") {
 		if !hasTypeScriptControl(tf, kind) {
 			continue
@@ -18,12 +18,12 @@ func checkForbiddenControlTypeScript(tf *model.TypeScriptFile, b *ControlMatchBa
 		if strings.Contains(msg, "%s") {
 			msg = fmt.Sprintf(b.Message, tf.Control, tf.Control)
 		}
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    tf.GetPath(),
 			Rule:    b.Rule,
 			Level:   "ERROR",
 			Message: msg,
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

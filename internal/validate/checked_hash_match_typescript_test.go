@@ -16,25 +16,25 @@ func TestCheckedHashMatchTypeScript(t *testing.T) {
 	}
 
 	// HasChecked false → (false, nil)
-	if ok, _ := CheckedHashMatchTypeScript("x.ts", &ValidateGround{File: tf}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchTypeScript, &ValidateGround{File: tf}, nil); ok {
 		t.Error("HasChecked false: expected ok=false")
 	}
 
 	// not a TypeScriptFile → (false, nil)
 	notTs := &model.GoFile{Path: "x.go", Annotation: &model.Annotation{Checked: map[string]string{"hash": "z"}}}
-	if ok, _ := CheckedHashMatchTypeScript("x.go", &ValidateGround{File: notTs, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchTypeScript, &ValidateGround{File: notTs, HasChecked: true}, nil); ok {
 		t.Error("non-typescript: expected ok=false")
 	}
 
 	// no checked annotation → (false, nil)
 	noChecked := &model.TypeScriptFile{Path: "x.ts", Annotation: &model.Annotation{}}
-	if ok, _ := CheckedHashMatchTypeScript("x.ts", &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchTypeScript, &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
 		t.Error("no checked: expected ok=false")
 	}
 
 	// empty saved hash → (false, nil)
 	emptyHash := &model.TypeScriptFile{Path: "x.ts", Annotation: &model.Annotation{Checked: map[string]string{"hash": ""}}}
-	if ok, _ := CheckedHashMatchTypeScript("x.ts", &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchTypeScript, &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
 		t.Error("empty hash: expected ok=false")
 	}
 
@@ -44,7 +44,7 @@ func TestCheckedHashMatchTypeScript(t *testing.T) {
 		BodyHash:   "deadbeef",
 		Annotation: &model.Annotation{Checked: map[string]string{"hash": "00000000"}},
 	}
-	ok, ev := CheckedHashMatchTypeScript("x.ts", &ValidateGround{File: mismatch, HasChecked: true}, nil)
+	ok, ev := callRule(CheckedHashMatchTypeScript, &ValidateGround{File: mismatch, HasChecked: true}, nil)
 	if !ok {
 		t.Fatal("mismatch: expected violation")
 	}
@@ -53,7 +53,7 @@ func TestCheckedHashMatchTypeScript(t *testing.T) {
 	}
 
 	// hash match → (false, nil)
-	if ok, _ := CheckedHashMatchTypeScript("x.ts", &ValidateGround{File: tf, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchTypeScript, &ValidateGround{File: tf, HasChecked: true}, nil); ok {
 		t.Error("match: expected ok=false")
 	}
 }

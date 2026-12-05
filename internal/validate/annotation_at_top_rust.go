@@ -9,16 +9,17 @@ import (
 
 	"github.com/park-jun-woo/filefunc/internal/model"
 	"github.com/park-jun-woo/filefunc/internal/parse"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// AnnotationAtTopRust returns (true, []model.Violation) if a Rust file
+// AnnotationAtTopRust returns (+1, []model.Violation) if a Rust file
 // has //ff: annotations after code has started.
-func AnnotationAtTopRust(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+func AnnotationAtTopRust(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 
 	f, err := os.Open(sf.GetPath())
 	if err != nil {
-		return false, nil
+		return -1.0, nil
 	}
 	defer f.Close()
 
@@ -28,7 +29,7 @@ func AnnotationAtTopRust(claim any, ground any, backing any) (bool, any) {
 		line := strings.TrimSpace(scanner.Text())
 
 		if strings.HasPrefix(line, "//ff:") && seenCode {
-			return true, []model.Violation{{
+			return 1.0, []model.Violation{{
 				File:    sf.GetPath(),
 				Rule:    "A6",
 				Level:   "ERROR",
@@ -43,7 +44,7 @@ func AnnotationAtTopRust(claim any, ground any, backing any) (bool, any) {
 		seenCode = true
 	}
 	if err := scanner.Err(); err != nil {
-		return false, err
+		return -1.0, err
 	}
-	return false, nil
+	return -1.0, nil
 }

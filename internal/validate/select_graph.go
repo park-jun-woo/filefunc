@@ -4,7 +4,7 @@ package validate
 
 import (
 	"github.com/park-jun-woo/filefunc/internal/model"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // selectGraph returns the appropriate validate graph based on the file's language.

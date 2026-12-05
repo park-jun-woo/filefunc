@@ -9,7 +9,7 @@ import (
 	"github.com/park-jun-woo/filefunc/internal/model"
 )
 
-func checkForbiddenControlRust(rf *model.RustFile, b *ControlMatchBacking) (bool, any) {
+func checkForbiddenControlRust(rf *model.RustFile, b *ControlMatchBacking) (float64, any) {
 	for _, kind := range strings.Split(b.MustNotHave, "|") {
 		if !hasRustControl(rf, kind) {
 			continue
@@ -18,12 +18,12 @@ func checkForbiddenControlRust(rf *model.RustFile, b *ControlMatchBacking) (bool
 		if strings.Contains(msg, "%s") {
 			msg = fmt.Sprintf(b.Message, rf.Control, rf.Control)
 		}
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    rf.GetPath(),
 			Rule:    b.Rule,
 			Level:   "ERROR",
 			Message: msg,
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

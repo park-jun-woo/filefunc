@@ -23,23 +23,23 @@ func TestControlMatchRust(t *testing.T) {
 	}
 
 	// not a RustFile → (false, nil)
-	if ok, _ := ControlMatchRust("x.go", &ValidateGround{File: &model.GoFile{}}, a10); ok {
+	if ok, _ := callRule(ControlMatchRust, &ValidateGround{File: &model.GoFile{}}, a10); ok {
 		t.Error("non-rust: expected ok=false")
 	}
 
 	// nil annotation → (false, nil)
 	noAnn := &model.RustFile{Path: "x.rs", Control: "selection"}
-	if ok, _ := ControlMatchRust("x.rs", &ValidateGround{File: noAnn}, a10); ok {
+	if ok, _ := callRule(ControlMatchRust, &ValidateGround{File: noAnn}, a10); ok {
 		t.Error("nil annotation: expected ok=false")
 	}
 
 	// declared control != backing.Control → (false, nil)
-	if ok, _ := ControlMatchRust("x.rs", &ValidateGround{File: rFile("iteration", true, false)}, a10); ok {
+	if ok, _ := callRule(ControlMatchRust, &ValidateGround{File: rFile("iteration", true, false)}, a10); ok {
 		t.Error("control mismatch: expected ok=false")
 	}
 
 	// MustHave match but none present → A10 violation
-	ok, ev := ControlMatchRust("x.rs", &ValidateGround{File: rFile("selection", false, false)}, a10)
+	ok, ev := callRule(ControlMatchRust, &ValidateGround{File: rFile("selection", false, false)}, a10)
 	if !ok {
 		t.Fatal("missing match: expected violation")
 	}
@@ -48,12 +48,12 @@ func TestControlMatchRust(t *testing.T) {
 	}
 
 	// MustHave match and present → (false, nil)
-	if ok, _ := ControlMatchRust("x.rs", &ValidateGround{File: rFile("selection", false, true)}, a10); ok {
+	if ok, _ := callRule(ControlMatchRust, &ValidateGround{File: rFile("selection", false, true)}, a10); ok {
 		t.Error("match present: expected ok=false")
 	}
 
 	// MustNotHave loop present (sequence) → A12 violation
-	ok, ev = ControlMatchRust("x.rs", &ValidateGround{File: rFile("sequence", true, false)}, a12)
+	ok, ev = callRule(ControlMatchRust, &ValidateGround{File: rFile("sequence", true, false)}, a12)
 	if !ok {
 		t.Fatal("forbidden loop: expected violation")
 	}
@@ -63,7 +63,7 @@ func TestControlMatchRust(t *testing.T) {
 
 	// control matches but no MustHave/MustNotHave constraint → (false, nil)
 	noConstraint := &ControlMatchBacking{Control: "selection", Rule: "AX"}
-	if ok, _ := ControlMatchRust("x.rs", &ValidateGround{File: rFile("selection", false, false)}, noConstraint); ok {
+	if ok, _ := callRule(ControlMatchRust, &ValidateGround{File: rFile("selection", false, false)}, noConstraint); ok {
 		t.Error("no constraint: expected ok=false")
 	}
 }

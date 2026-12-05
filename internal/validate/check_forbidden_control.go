@@ -10,7 +10,7 @@ import (
 	"github.com/park-jun-woo/filefunc/internal/parse"
 )
 
-func checkForbiddenControl(sf model.SourceFile, b *ControlMatchBacking) (bool, any) {
+func checkForbiddenControl(sf model.SourceFile, b *ControlMatchBacking) (float64, any) {
 	for _, f := range strings.Split(b.MustNotHave, "|") {
 		if !hasForbidden(sf.GetPath(), f) {
 			continue
@@ -20,12 +20,12 @@ func checkForbiddenControl(sf model.SourceFile, b *ControlMatchBacking) (bool, a
 			actual := parse.DetectControl(sf.GetPath())
 			msg = fmt.Sprintf(b.Message, actual, actual)
 		}
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    sf.GetPath(),
 			Rule:    b.Rule,
 			Level:   "ERROR",
 			Message: msg,
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

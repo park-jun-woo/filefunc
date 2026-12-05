@@ -7,27 +7,28 @@ import (
 	"strconv"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// RuleA16 returns (true, []model.Violation) if the file violates A16.
-func ValidDimension(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+// RuleA16 returns (+1, []model.Violation) if the file violates A16.
+func ValidDimension(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 	ann := sf.GetAnnotation()
 	if len(sf.GetFuncs()) == 0 || ann == nil {
-		return false, nil
+		return -1.0, nil
 	}
 	dim := ann.Func["dimension"]
 	if dim == "" {
-		return false, nil
+		return -1.0, nil
 	}
 	n, err := strconv.Atoi(dim)
 	if err != nil || n < 1 {
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    sf.GetPath(),
 			Rule:    "A16",
 			Level:   "ERROR",
 			Message: fmt.Sprintf("dimension value must be a positive integer, got %q", dim),
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

@@ -8,18 +8,19 @@ import (
 	"go/token"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// CheckControlBody returns (true, []model.Violation) if a depth-1 control statement's
+// CheckControlBody returns (+1, []model.Violation) if a depth-1 control statement's
 // PURE body exceeds 10 lines. PURE = total body lines minus inner control statement lines.
 // For switch/type-switch, each case clause is checked individually.
-func CheckControlBody(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+func CheckControlBody(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, sf.GetPath(), nil, 0)
 	if err != nil {
-		return false, nil
+		return -1.0, nil
 	}
 
 	var violations []model.Violation
@@ -35,7 +36,7 @@ func CheckControlBody(claim any, ground any, backing any) (bool, any) {
 	}
 
 	if len(violations) > 0 {
-		return true, violations
+		return 1.0, violations
 	}
-	return false, nil
+	return -1.0, nil
 }

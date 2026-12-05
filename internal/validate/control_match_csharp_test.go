@@ -23,23 +23,23 @@ func TestControlMatchCSharp(t *testing.T) {
 	}
 
 	// not a CSharpFile → (false, nil)
-	if ok, _ := ControlMatchCSharp("x.go", &ValidateGround{File: &model.GoFile{}}, a10); ok {
+	if ok, _ := callRule(ControlMatchCSharp, &ValidateGround{File: &model.GoFile{}}, a10); ok {
 		t.Error("non-csharp: expected ok=false")
 	}
 
 	// nil annotation → (false, nil)
 	noAnn := &model.CSharpFile{Path: "X.cs", Control: "selection"}
-	if ok, _ := ControlMatchCSharp("X.cs", &ValidateGround{File: noAnn}, a10); ok {
+	if ok, _ := callRule(ControlMatchCSharp, &ValidateGround{File: noAnn}, a10); ok {
 		t.Error("nil annotation: expected ok=false")
 	}
 
 	// declared control != backing.Control → (false, nil)
-	if ok, _ := ControlMatchCSharp("X.cs", &ValidateGround{File: csFile("iteration", true, false)}, a10); ok {
+	if ok, _ := callRule(ControlMatchCSharp, &ValidateGround{File: csFile("iteration", true, false)}, a10); ok {
 		t.Error("control mismatch: expected ok=false")
 	}
 
 	// MustHave switch but none present → A10 violation
-	ok, ev := ControlMatchCSharp("X.cs", &ValidateGround{File: csFile("selection", false, false)}, a10)
+	ok, ev := callRule(ControlMatchCSharp, &ValidateGround{File: csFile("selection", false, false)}, a10)
 	if !ok {
 		t.Fatal("missing switch: expected violation")
 	}
@@ -48,12 +48,12 @@ func TestControlMatchCSharp(t *testing.T) {
 	}
 
 	// MustHave switch and present → (false, nil)
-	if ok, _ := ControlMatchCSharp("X.cs", &ValidateGround{File: csFile("selection", false, true)}, a10); ok {
+	if ok, _ := callRule(ControlMatchCSharp, &ValidateGround{File: csFile("selection", false, true)}, a10); ok {
 		t.Error("switch present: expected ok=false")
 	}
 
 	// MustNotHave loop present (sequence) → A12 violation
-	ok, ev = ControlMatchCSharp("X.cs", &ValidateGround{File: csFile("sequence", true, false)}, a12)
+	ok, ev = callRule(ControlMatchCSharp, &ValidateGround{File: csFile("sequence", true, false)}, a12)
 	if !ok {
 		t.Fatal("forbidden loop: expected violation")
 	}
@@ -63,7 +63,7 @@ func TestControlMatchCSharp(t *testing.T) {
 
 	// control matches but no MustHave/MustNotHave constraint → (false, nil)
 	noConstraint := &ControlMatchBacking{Control: "selection", Rule: "AX"}
-	if ok, _ := ControlMatchCSharp("X.cs", &ValidateGround{File: csFile("selection", false, false)}, noConstraint); ok {
+	if ok, _ := callRule(ControlMatchCSharp, &ValidateGround{File: csFile("selection", false, false)}, noConstraint); ok {
 		t.Error("no constraint: expected ok=false")
 	}
 }

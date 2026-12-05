@@ -1,6 +1,6 @@
 # filefunc
 
-[![version](https://img.shields.io/badge/version-v0.3.0-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
+[![version](https://img.shields.io/badge/version-v0.3.1-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/filefunc)](https://skills.sh/park-jun-woo/filefunc)
 
@@ -60,7 +60,7 @@ cd filefunc
 CGO_ENABLED=1 go build ./cmd/filefunc/
 ```
 
-Requires Go 1.20+ and a C compiler (gcc/clang). C#, Java, and Rust parsing uses [tree-sitter](https://tree-sitter.github.io/) via cgo, so `CGO_ENABLED=1` and a working C toolchain are required to build. There is no runtime dependency — the grammars are compiled into the binary (no node/python3/dotnet/jdk/cargo needed at runtime).
+Requires Go 1.25+ and a C compiler (gcc/clang). C#, Java, and Rust parsing uses [tree-sitter](https://tree-sitter.github.io/) via cgo, so `CGO_ENABLED=1` and a working C toolchain are required to build. There is no runtime dependency — the grammars are compiled into the binary (no node/python3/dotnet/jdk/cargo needed at runtime).
 
 ---
 
@@ -111,7 +111,7 @@ filefunc validate --lang python      # language override
 [PASS] 127 files checked, 0 violations
 ```
 
-Project root must contain `go.mod` (Go), `pyproject.toml` (Python), `package.json` (TypeScript), `.csproj`/`.sln` (C#), `pom.xml`/`build.gradle` (Java), or `Cargo.toml` (Rust), plus `codebook.yaml`. Read-only. Exit code 1 on violations. Respects `.ffignore`. Language is auto-detected; override with `--lang go|python|typescript|csharp|java|rust`. Powered by [toulmin](https://github.com/park-jun-woo/toulmin) argumentation engine — rules are generic functions with backing-based judgment criteria, exceptions are defeats in a graph.
+Project root must contain `go.mod` (Go), `pyproject.toml` (Python), `package.json` (TypeScript), `.csproj`/`.sln` (C#), `pom.xml`/`build.gradle` (Java), or `Cargo.toml` (Rust), plus `codebook.yaml`. Read-only. Exit code 1 on violations. Respects `.ffignore`. Language is auto-detected; override with `--lang go|python|typescript|csharp|java|rust`. Powered by [toulmin](https://github.com/park-jun-woo/toulmin) argumentation engine — rules are generic `func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)` functions (verdict +1 = violation holds, -1 = not applicable) with spec-based judgment criteria, exceptions are `Except` rules attacking them in a graph.
 
 ### chain — Trace call relationships
 

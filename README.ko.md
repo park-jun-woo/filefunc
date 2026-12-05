@@ -1,6 +1,6 @@
 # filefunc
 
-[![version](https://img.shields.io/badge/version-v0.3.0-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
+[![version](https://img.shields.io/badge/version-v0.3.1-green.svg)](https://github.com/park-jun-woo/filefunc/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/filefunc)](https://skills.sh/park-jun-woo/filefunc)
 
@@ -60,7 +60,7 @@ cd filefunc
 CGO_ENABLED=1 go build ./cmd/filefunc/
 ```
 
-Go 1.20+ 및 C 컴파일러(gcc/clang) 필요. C#·Java·Rust 파싱은 [tree-sitter](https://tree-sitter.github.io/)를 cgo로 사용하므로 빌드 시 `CGO_ENABLED=1`과 C 툴체인이 필요하다. 문법은 바이너리에 컴파일되어 들어가므로 런타임 의존성은 없다(node/python3/dotnet/jdk/cargo 불필요).
+Go 1.25+ 및 C 컴파일러(gcc/clang) 필요. C#·Java·Rust 파싱은 [tree-sitter](https://tree-sitter.github.io/)를 cgo로 사용하므로 빌드 시 `CGO_ENABLED=1`과 C 툴체인이 필요하다. 문법은 바이너리에 컴파일되어 들어가므로 런타임 의존성은 없다(node/python3/dotnet/jdk/cargo 불필요).
 
 ---
 
@@ -111,7 +111,7 @@ filefunc validate --lang python      # 언어 지정
 [PASS] 127 files checked, 0 violations
 ```
 
-프로젝트 루트에 `go.mod`(Go), `pyproject.toml`(Python), `package.json`(TypeScript), `.csproj`/`.sln`(C#), `pom.xml`/`build.gradle`(Java), `Cargo.toml`(Rust) 중 하나와 `codebook.yaml` 필수. 읽기 전용. 위반 시 종료 코드 1. `.ffignore` 적용. 언어는 자동 감지되며, `--lang go|python|typescript|csharp|java|rust`로 지정 가능. [toulmin](https://github.com/park-jun-woo/toulmin) 논증 엔진 기반 — 룰은 backing 기반 범용 함수, 예외는 그래프의 defeat로 선언.
+프로젝트 루트에 `go.mod`(Go), `pyproject.toml`(Python), `package.json`(TypeScript), `.csproj`/`.sln`(C#), `pom.xml`/`build.gradle`(Java), `Cargo.toml`(Rust) 중 하나와 `codebook.yaml` 필수. 읽기 전용. 위반 시 종료 코드 1. `.ffignore` 적용. 언어는 자동 감지되며, `--lang go|python|typescript|csharp|java|rust`로 지정 가능. [toulmin](https://github.com/park-jun-woo/toulmin) 논증 엔진 기반 — 룰은 spec 기반 범용 함수 `func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)`(판정값 +1 = 위반 성립, -1 = 해당 없음), 예외는 그래프에서 룰을 공격하는 `Except`로 선언.
 
 ### chain — 호출 관계 추적
 

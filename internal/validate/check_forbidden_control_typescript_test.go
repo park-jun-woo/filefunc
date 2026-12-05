@@ -11,7 +11,7 @@ import (
 func TestCheckForbiddenControlTypeScript(t *testing.T) {
 	// sequence file with a switch, message has %s → A12 violation
 	seq := &model.TypeScriptFile{Path: "seq.ts", Control: "sequence", HasSwitchAtDepth1: true}
-	ok, ev := checkForbiddenControlTypeScript(seq, backingA12)
+	ok, ev := holds(checkForbiddenControlTypeScript(seq, backingA12))
 	if !ok {
 		t.Fatalf("A12: expected violation, got none")
 	}
@@ -19,7 +19,7 @@ func TestCheckForbiddenControlTypeScript(t *testing.T) {
 
 	// selection file with a loop, message has no %s → A13 violation
 	sel := &model.TypeScriptFile{Path: "sel.ts", Control: "selection", HasLoopAtDepth1: true}
-	ok13, ev13 := checkForbiddenControlTypeScript(sel, backingA13)
+	ok13, ev13 := holds(checkForbiddenControlTypeScript(sel, backingA13))
 	if !ok13 {
 		t.Fatalf("A13: expected violation, got none")
 	}
@@ -27,7 +27,7 @@ func TestCheckForbiddenControlTypeScript(t *testing.T) {
 
 	// file without forbidden construct → no violation
 	clean := &model.TypeScriptFile{Path: "clean.ts", Control: "sequence"}
-	okNone, evNone := checkForbiddenControlTypeScript(clean, backingA12)
+	okNone, evNone := holds(checkForbiddenControlTypeScript(clean, backingA12))
 	if okNone || evNone != nil {
 		t.Errorf("no-forbidden: expected (false, nil), got (%v, %v)", okNone, evNone)
 	}

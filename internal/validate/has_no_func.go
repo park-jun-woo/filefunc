@@ -3,9 +3,14 @@
 //ff:why annotation/control rules only apply to files with funcs
 package validate
 
-// DefeaterNoFunc returns true if the file has no funcs and no annotation.
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+
+// HasNoFunc returns +1 if the file has no funcs or no annotation, -1 otherwise.
 // Used as a defeater against control/dimension/annotation rules.
-func HasNoFunc(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
-	return len(sf.GetFuncs()) == 0 || sf.GetAnnotation() == nil, nil
+func HasNoFunc(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
+	if len(sf.GetFuncs()) == 0 || sf.GetAnnotation() == nil {
+		return 1.0, nil
+	}
+	return -1.0, nil
 }

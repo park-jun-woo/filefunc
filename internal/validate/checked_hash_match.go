@@ -7,37 +7,38 @@ import (
 
 	"github.com/park-jun-woo/filefunc/internal/model"
 	"github.com/park-jun-woo/filefunc/internal/parse"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// RuleA7 returns (true, []model.Violation) if the file violates A7 (checked hash mismatch).
-func CheckedHashMatch(claim any, ground any, backing any) (bool, any) {
-	g := ground.(*ValidateGround)
+// RuleA7 returns (+1, []model.Violation) if the file violates A7 (checked hash mismatch).
+func CheckedHashMatch(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	g := groundOf(ctx, specs)
 	if !g.HasChecked {
-		return false, nil
+		return -1.0, nil
 	}
 	sf := g.File
 	ann := sf.GetAnnotation()
 	if ann == nil || len(ann.Checked) == 0 {
-		return false, nil
+		return -1.0, nil
 	}
 
 	savedHash := ann.Checked["hash"]
 	if savedHash == "" {
-		return false, nil
+		return -1.0, nil
 	}
 
 	currentHash, err := parse.CalcBodyHash(sf.GetPath())
 	if err != nil {
-		return false, nil
+		return -1.0, nil
 	}
 
 	if savedHash != currentHash {
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    sf.GetPath(),
 			Rule:    "A7",
 			Level:   "ERROR",
 			Message: fmt.Sprintf("checked hash mismatch: saved=%s current=%s (run filefunc llmc to re-verify)", savedHash, currentHash),
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

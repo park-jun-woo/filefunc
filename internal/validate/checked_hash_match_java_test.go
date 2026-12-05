@@ -16,25 +16,25 @@ func TestCheckedHashMatchJava(t *testing.T) {
 	}
 
 	// HasChecked false → (false, nil)
-	if ok, _ := CheckedHashMatchJava("X.java", &ValidateGround{File: jf}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchJava, &ValidateGround{File: jf}, nil); ok {
 		t.Error("HasChecked false: expected ok=false")
 	}
 
 	// not a JavaFile → (false, nil)
 	notJava := &model.GoFile{Path: "x.go", Annotation: &model.Annotation{Checked: map[string]string{"hash": "z"}}}
-	if ok, _ := CheckedHashMatchJava("x.go", &ValidateGround{File: notJava, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchJava, &ValidateGround{File: notJava, HasChecked: true}, nil); ok {
 		t.Error("non-java: expected ok=false")
 	}
 
 	// no checked annotation → (false, nil)
 	noChecked := &model.JavaFile{Path: "X.java", Annotation: &model.Annotation{}}
-	if ok, _ := CheckedHashMatchJava("X.java", &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchJava, &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
 		t.Error("no checked: expected ok=false")
 	}
 
 	// empty saved hash → (false, nil)
 	emptyHash := &model.JavaFile{Path: "X.java", Annotation: &model.Annotation{Checked: map[string]string{"hash": ""}}}
-	if ok, _ := CheckedHashMatchJava("X.java", &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchJava, &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
 		t.Error("empty hash: expected ok=false")
 	}
 
@@ -44,7 +44,7 @@ func TestCheckedHashMatchJava(t *testing.T) {
 		BodyHash:   "deadbeef",
 		Annotation: &model.Annotation{Checked: map[string]string{"hash": "00000000"}},
 	}
-	ok, ev := CheckedHashMatchJava("X.java", &ValidateGround{File: mismatch, HasChecked: true}, nil)
+	ok, ev := callRule(CheckedHashMatchJava, &ValidateGround{File: mismatch, HasChecked: true}, nil)
 	if !ok {
 		t.Fatal("mismatch: expected violation")
 	}
@@ -53,7 +53,7 @@ func TestCheckedHashMatchJava(t *testing.T) {
 	}
 
 	// hash match → (false, nil)
-	if ok, _ := CheckedHashMatchJava("X.java", &ValidateGround{File: jf, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchJava, &ValidateGround{File: jf, HasChecked: true}, nil); ok {
 		t.Error("match: expected ok=false")
 	}
 }

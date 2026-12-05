@@ -16,25 +16,25 @@ func TestCheckedHashMatchCSharp(t *testing.T) {
 	}
 
 	// HasChecked false → (false, nil)
-	if ok, _ := CheckedHashMatchCSharp("X.cs", &ValidateGround{File: cf}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchCSharp, &ValidateGround{File: cf}, nil); ok {
 		t.Error("HasChecked false: expected ok=false")
 	}
 
 	// not a CSharpFile → (false, nil)
 	notCS := &model.GoFile{Path: "x.go", Annotation: &model.Annotation{Checked: map[string]string{"hash": "z"}}}
-	if ok, _ := CheckedHashMatchCSharp("x.go", &ValidateGround{File: notCS, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchCSharp, &ValidateGround{File: notCS, HasChecked: true}, nil); ok {
 		t.Error("non-csharp: expected ok=false")
 	}
 
 	// no checked annotation → (false, nil)
 	noChecked := &model.CSharpFile{Path: "X.cs", Annotation: &model.Annotation{}}
-	if ok, _ := CheckedHashMatchCSharp("X.cs", &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchCSharp, &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
 		t.Error("no checked: expected ok=false")
 	}
 
 	// empty saved hash → (false, nil)
 	emptyHash := &model.CSharpFile{Path: "X.cs", Annotation: &model.Annotation{Checked: map[string]string{"hash": ""}}}
-	if ok, _ := CheckedHashMatchCSharp("X.cs", &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchCSharp, &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
 		t.Error("empty hash: expected ok=false")
 	}
 
@@ -44,7 +44,7 @@ func TestCheckedHashMatchCSharp(t *testing.T) {
 		BodyHash:   "deadbeef",
 		Annotation: &model.Annotation{Checked: map[string]string{"hash": "00000000"}},
 	}
-	ok, ev := CheckedHashMatchCSharp("X.cs", &ValidateGround{File: mismatch, HasChecked: true}, nil)
+	ok, ev := callRule(CheckedHashMatchCSharp, &ValidateGround{File: mismatch, HasChecked: true}, nil)
 	if !ok {
 		t.Fatal("mismatch: expected violation")
 	}
@@ -53,7 +53,7 @@ func TestCheckedHashMatchCSharp(t *testing.T) {
 	}
 
 	// hash match → (false, nil)
-	if ok, _ := CheckedHashMatchCSharp("X.cs", &ValidateGround{File: cf, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchCSharp, &ValidateGround{File: cf, HasChecked: true}, nil); ok {
 		t.Error("match: expected ok=false")
 	}
 }

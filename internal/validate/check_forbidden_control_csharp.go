@@ -9,7 +9,7 @@ import (
 	"github.com/park-jun-woo/filefunc/internal/model"
 )
 
-func checkForbiddenControlCSharp(cf *model.CSharpFile, b *ControlMatchBacking) (bool, any) {
+func checkForbiddenControlCSharp(cf *model.CSharpFile, b *ControlMatchBacking) (float64, any) {
 	for _, kind := range strings.Split(b.MustNotHave, "|") {
 		if !hasCSharpControl(cf, kind) {
 			continue
@@ -18,12 +18,12 @@ func checkForbiddenControlCSharp(cf *model.CSharpFile, b *ControlMatchBacking) (
 		if strings.Contains(msg, "%s") {
 			msg = fmt.Sprintf(b.Message, cf.Control, cf.Control)
 		}
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    cf.GetPath(),
 			Rule:    b.Rule,
 			Level:   "ERROR",
 			Message: msg,
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

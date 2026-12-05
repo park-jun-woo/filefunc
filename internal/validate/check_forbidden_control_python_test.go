@@ -11,7 +11,7 @@ import (
 func TestCheckForbiddenControlPython(t *testing.T) {
 	// sequence file with a loop, message has %s → A12 violation
 	seq := &model.PythonFile{Path: "seq.py", Control: "sequence", HasLoopAtDepth1: true}
-	ok, ev := checkForbiddenControlPython(seq, backingA12)
+	ok, ev := holds(checkForbiddenControlPython(seq, backingA12))
 	if !ok {
 		t.Fatalf("A12: expected violation, got none")
 	}
@@ -19,7 +19,7 @@ func TestCheckForbiddenControlPython(t *testing.T) {
 
 	// selection file with a loop, message has no %s → A13 violation
 	sel := &model.PythonFile{Path: "sel.py", Control: "selection", HasLoopAtDepth1: true}
-	ok13, ev13 := checkForbiddenControlPython(sel, backingA13)
+	ok13, ev13 := holds(checkForbiddenControlPython(sel, backingA13))
 	if !ok13 {
 		t.Fatalf("A13: expected violation, got none")
 	}
@@ -27,7 +27,7 @@ func TestCheckForbiddenControlPython(t *testing.T) {
 
 	// file without forbidden construct → no violation
 	clean := &model.PythonFile{Path: "clean.py", Control: "sequence"}
-	okNone, evNone := checkForbiddenControlPython(clean, backingA12)
+	okNone, evNone := holds(checkForbiddenControlPython(clean, backingA12))
 	if okNone || evNone != nil {
 		t.Errorf("no-forbidden: expected (false, nil), got (%v, %v)", okNone, evNone)
 	}

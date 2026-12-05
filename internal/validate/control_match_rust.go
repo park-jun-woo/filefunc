@@ -4,37 +4,38 @@ package validate
 
 import (
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// ControlMatchRust returns (true, []model.Violation) if the declared control
+// ControlMatchRust returns (+1, []model.Violation) if the declared control
 // annotation does not match the actual Rust control structure at depth 1.
-func ControlMatchRust(claim any, ground any, backing any) (bool, any) {
-	b := backing.(*ControlMatchBacking)
-	sf := ground.(*ValidateGround).File
+func ControlMatchRust(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	b := specs.Find("ControlMatch").(*ControlMatchBacking)
+	sf := groundOf(ctx, specs).File
 	rf, ok := sf.(*model.RustFile)
 	if !ok {
-		return false, nil
+		return -1.0, nil
 	}
 	ann := rf.GetAnnotation()
 	if ann == nil || ann.Func["control"] != b.Control {
-		return false, nil
+		return -1.0, nil
 	}
 
 	if b.MustHave != "" {
 		if !hasRustControl(rf, b.MustHave) {
-			return true, []model.Violation{{
+			return 1.0, []model.Violation{{
 				File:    rf.GetPath(),
 				Rule:    b.Rule,
 				Level:   "ERROR",
 				Message: b.Message,
 			}}
 		}
-		return false, nil
+		return -1.0, nil
 	}
 
 	if b.MustNotHave != "" {
 		return checkForbiddenControlRust(rf, b)
 	}
 
-	return false, nil
+	return -1.0, nil
 }

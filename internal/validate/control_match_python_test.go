@@ -23,17 +23,17 @@ func TestControlMatchPython(t *testing.T) {
 	}
 
 	// not a PythonFile → (false, nil)
-	if ok, _ := ControlMatchPython("x.go", &ValidateGround{File: &model.GoFile{}}, a10); ok {
+	if ok, _ := callRule(ControlMatchPython, &ValidateGround{File: &model.GoFile{}}, a10); ok {
 		t.Error("non-python: expected ok=false")
 	}
 
 	// declared control != backing.Control → (false, nil)
-	if ok, _ := ControlMatchPython("x.py", &ValidateGround{File: pyFile("iteration", true, false)}, a10); ok {
+	if ok, _ := callRule(ControlMatchPython, &ValidateGround{File: pyFile("iteration", true, false)}, a10); ok {
 		t.Error("control mismatch: expected ok=false")
 	}
 
 	// MustHave match but none present → A10 violation
-	ok, ev := ControlMatchPython("x.py", &ValidateGround{File: pyFile("selection", false, false)}, a10)
+	ok, ev := callRule(ControlMatchPython, &ValidateGround{File: pyFile("selection", false, false)}, a10)
 	if !ok {
 		t.Fatal("missing match: expected violation")
 	}
@@ -42,12 +42,12 @@ func TestControlMatchPython(t *testing.T) {
 	}
 
 	// MustHave match and present → (false, nil)
-	if ok, _ := ControlMatchPython("x.py", &ValidateGround{File: pyFile("selection", false, true)}, a10); ok {
+	if ok, _ := callRule(ControlMatchPython, &ValidateGround{File: pyFile("selection", false, true)}, a10); ok {
 		t.Error("match present: expected ok=false")
 	}
 
 	// MustNotHave loop present (sequence) → A12 violation
-	ok, ev = ControlMatchPython("x.py", &ValidateGround{File: pyFile("sequence", true, false)}, a12)
+	ok, ev = callRule(ControlMatchPython, &ValidateGround{File: pyFile("sequence", true, false)}, a12)
 	if !ok {
 		t.Fatal("forbidden loop: expected violation")
 	}
@@ -57,7 +57,7 @@ func TestControlMatchPython(t *testing.T) {
 
 	// control matches but no MustHave/MustNotHave constraint → (false, nil)
 	noConstraint := &ControlMatchBacking{Control: "selection", Rule: "AX"}
-	if ok, _ := ControlMatchPython("x.py", &ValidateGround{File: pyFile("selection", false, false)}, noConstraint); ok {
+	if ok, _ := callRule(ControlMatchPython, &ValidateGround{File: pyFile("selection", false, false)}, noConstraint); ok {
 		t.Error("no constraint: expected ok=false")
 	}
 }

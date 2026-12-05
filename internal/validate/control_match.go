@@ -5,37 +5,38 @@ package validate
 import (
 	"github.com/park-jun-woo/filefunc/internal/model"
 	"github.com/park-jun-woo/filefunc/internal/parse"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// ControlMatch returns (true, []model.Violation) if the declared control annotation
+// ControlMatch returns (+1, []model.Violation) if the declared control annotation
 // does not match the actual AST control structure at depth 1.
-func ControlMatch(claim any, ground any, backing any) (bool, any) {
-	b := backing.(*ControlMatchBacking)
-	sf := ground.(*ValidateGround).File
+func ControlMatch(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	b := specs.Find("ControlMatch").(*ControlMatchBacking)
+	sf := groundOf(ctx, specs).File
 	ann := sf.GetAnnotation()
 	if len(sf.GetFuncs()) == 0 || ann == nil {
-		return false, nil
+		return -1.0, nil
 	}
 	if ann.Func["control"] != b.Control {
-		return false, nil
+		return -1.0, nil
 	}
 
 	if b.MustHave != "" {
 		actual := parse.DetectControl(sf.GetPath())
 		if actual != b.Control {
-			return true, []model.Violation{{
+			return 1.0, []model.Violation{{
 				File:    sf.GetPath(),
 				Rule:    b.Rule,
 				Level:   "ERROR",
 				Message: b.Message,
 			}}
 		}
-		return false, nil
+		return -1.0, nil
 	}
 
 	if b.MustNotHave != "" {
 		return checkForbiddenControl(sf, b)
 	}
 
-	return false, nil
+	return -1.0, nil
 }

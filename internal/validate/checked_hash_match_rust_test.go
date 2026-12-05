@@ -16,25 +16,25 @@ func TestCheckedHashMatchRust(t *testing.T) {
 	}
 
 	// HasChecked false → (false, nil)
-	if ok, _ := CheckedHashMatchRust("x.rs", &ValidateGround{File: rf}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchRust, &ValidateGround{File: rf}, nil); ok {
 		t.Error("HasChecked false: expected ok=false")
 	}
 
 	// not a RustFile → (false, nil)
 	notRust := &model.GoFile{Path: "x.go", Annotation: &model.Annotation{Checked: map[string]string{"hash": "z"}}}
-	if ok, _ := CheckedHashMatchRust("x.go", &ValidateGround{File: notRust, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchRust, &ValidateGround{File: notRust, HasChecked: true}, nil); ok {
 		t.Error("non-rust: expected ok=false")
 	}
 
 	// no checked annotation → (false, nil)
 	noChecked := &model.RustFile{Path: "x.rs", Annotation: &model.Annotation{}}
-	if ok, _ := CheckedHashMatchRust("x.rs", &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchRust, &ValidateGround{File: noChecked, HasChecked: true}, nil); ok {
 		t.Error("no checked: expected ok=false")
 	}
 
 	// empty saved hash → (false, nil)
 	emptyHash := &model.RustFile{Path: "x.rs", Annotation: &model.Annotation{Checked: map[string]string{"hash": ""}}}
-	if ok, _ := CheckedHashMatchRust("x.rs", &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchRust, &ValidateGround{File: emptyHash, HasChecked: true}, nil); ok {
 		t.Error("empty hash: expected ok=false")
 	}
 
@@ -44,7 +44,7 @@ func TestCheckedHashMatchRust(t *testing.T) {
 		BodyHash:   "deadbeef",
 		Annotation: &model.Annotation{Checked: map[string]string{"hash": "00000000"}},
 	}
-	ok, ev := CheckedHashMatchRust("x.rs", &ValidateGround{File: mismatch, HasChecked: true}, nil)
+	ok, ev := callRule(CheckedHashMatchRust, &ValidateGround{File: mismatch, HasChecked: true}, nil)
 	if !ok {
 		t.Fatal("mismatch: expected violation")
 	}
@@ -53,7 +53,7 @@ func TestCheckedHashMatchRust(t *testing.T) {
 	}
 
 	// hash match → (false, nil)
-	if ok, _ := CheckedHashMatchRust("x.rs", &ValidateGround{File: rf, HasChecked: true}, nil); ok {
+	if ok, _ := callRule(CheckedHashMatchRust, &ValidateGround{File: rf, HasChecked: true}, nil); ok {
 		t.Error("match: expected ok=false")
 	}
 }

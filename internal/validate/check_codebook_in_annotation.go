@@ -8,14 +8,14 @@ import (
 	"github.com/park-jun-woo/filefunc/internal/model"
 )
 
-func checkCodebookInAnnotation(sf model.SourceFile, cb *model.Codebook, rule string) (bool, any) {
+func checkCodebookInAnnotation(sf model.SourceFile, cb *model.Codebook, rule string) (float64, any) {
 	ann := sf.GetAnnotation()
 	meta := ann.Func
 	if len(meta) == 0 {
 		meta = ann.Type
 	}
 	if len(meta) == 0 {
-		return false, nil
+		return -1.0, nil
 	}
 	var violations []model.Violation
 	for key := range cb.Required {
@@ -29,7 +29,7 @@ func checkCodebookInAnnotation(sf model.SourceFile, cb *model.Codebook, rule str
 		}
 	}
 	if len(violations) > 0 {
-		return true, violations
+		return 1.0, violations
 	}
-	return false, nil
+	return -1.0, nil
 }

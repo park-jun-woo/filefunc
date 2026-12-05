@@ -9,7 +9,7 @@ import (
 	"github.com/park-jun-woo/filefunc/internal/model"
 )
 
-func checkForbiddenControlJava(jf *model.JavaFile, b *ControlMatchBacking) (bool, any) {
+func checkForbiddenControlJava(jf *model.JavaFile, b *ControlMatchBacking) (float64, any) {
 	for _, kind := range strings.Split(b.MustNotHave, "|") {
 		if !hasJavaControl(jf, kind) {
 			continue
@@ -18,12 +18,12 @@ func checkForbiddenControlJava(jf *model.JavaFile, b *ControlMatchBacking) (bool
 		if strings.Contains(msg, "%s") {
 			msg = fmt.Sprintf(b.Message, jf.Control, jf.Control)
 		}
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    jf.GetPath(),
 			Rule:    b.Rule,
 			Level:   "ERROR",
 			Message: msg,
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

@@ -1,5 +1,5 @@
 # filefunc
-VERSION := v0.3.0
+VERSION := v0.3.1
 
 # C#/Java/Rust parsing uses tree-sitter via cgo — CGO is required.
 export CGO_ENABLED := 1

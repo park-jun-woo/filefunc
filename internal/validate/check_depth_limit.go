@@ -6,19 +6,20 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// RuleQ1 returns (true, []model.Violation) if the file violates Q1 (nesting depth exceeds limit).
-func CheckDepthLimit(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+// RuleQ1 returns (+1, []model.Violation) if the file violates Q1 (nesting depth exceeds limit).
+func CheckDepthLimit(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 	limit := depthLimit(sf)
 	if sf.GetMaxDepth() > limit {
-		return true, []model.Violation{{
+		return 1.0, []model.Violation{{
 			File:    sf.GetPath(),
 			Rule:    "Q1",
 			Level:   "ERROR",
 			Message: fmt.Sprintf("nesting depth %d exceeds maximum of %d", sf.GetMaxDepth(), limit),
 		}}
 	}
-	return false, nil
+	return -1.0, nil
 }

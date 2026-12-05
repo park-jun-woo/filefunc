@@ -18,7 +18,7 @@ func TestCheckCodebookInAnnotation(t *testing.T) {
 
 	// empty meta (no func/type values) → (false, nil)
 	empty := &model.GoFile{Annotation: &model.Annotation{}}
-	if ok, _ := checkCodebookInAnnotation(empty, cb, "A8"); ok {
+	if ok, _ := holds(checkCodebookInAnnotation(empty, cb, "A8")); ok {
 		t.Error("empty meta: expected ok=false")
 	}
 
@@ -27,7 +27,7 @@ func TestCheckCodebookInAnnotation(t *testing.T) {
 		Path:       "x.go",
 		Annotation: &model.Annotation{Func: map[string]string{"feature": "validate"}},
 	}
-	ok, ev := checkCodebookInAnnotation(partial, cb, "A8")
+	ok, ev := holds(checkCodebookInAnnotation(partial, cb, "A8"))
 	if !ok {
 		t.Fatal("partial: expected violation")
 	}
@@ -40,7 +40,7 @@ func TestCheckCodebookInAnnotation(t *testing.T) {
 	full := &model.GoFile{
 		Annotation: &model.Annotation{Func: map[string]string{"feature": "validate", "type": "rule"}},
 	}
-	if ok, _ := checkCodebookInAnnotation(full, cb, "A8"); ok {
+	if ok, _ := holds(checkCodebookInAnnotation(full, cb, "A8")); ok {
 		t.Error("full: expected ok=false")
 	}
 }

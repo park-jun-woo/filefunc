@@ -9,7 +9,7 @@ description: >
 license: MIT
 metadata:
   author: park-jun-woo
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # filefunc — One file, one concept. Code structure convention and CLI for LLM-native development
@@ -35,7 +35,7 @@ metadata:
 go install github.com/park-jun-woo/filefunc@latest
 ```
 
-Requires: Go 1.20+ and a C compiler (gcc/clang). C#, Java, and Rust parsing uses tree-sitter via cgo, so the binary must be built with `CGO_ENABLED=1` and a C toolchain present. No runtime dependency — grammars are compiled into the binary (no node/python3/dotnet/jdk/cargo needed at runtime).
+Requires: Go 1.25+ and a C compiler (gcc/clang). C#, Java, and Rust parsing uses tree-sitter via cgo, so the binary must be built with `CGO_ENABLED=1` and a C toolchain present. No runtime dependency — grammars are compiled into the binary (no node/python3/dotnet/jdk/cargo needed at runtime).
 
 ## Commands
 

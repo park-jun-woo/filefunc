@@ -6,15 +6,16 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/filefunc/internal/model"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
-// CheckControlBodyTypeScript returns (true, []model.Violation) if a TypeScript control body's
+// CheckControlBodyTypeScript returns (+1, []model.Violation) if a TypeScript control body's
 // PURE lines exceed 10. Uses pre-computed Q4Violations from ts_ast.js.
-func CheckControlBodyTypeScript(claim any, ground any, backing any) (bool, any) {
-	sf := ground.(*ValidateGround).File
+func CheckControlBodyTypeScript(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
+	sf := groundOf(ctx, specs).File
 	tf, ok := sf.(*model.TypeScriptFile)
 	if !ok {
-		return false, nil
+		return -1.0, nil
 	}
 
 	var violations []model.Violation
@@ -31,7 +32,7 @@ func CheckControlBodyTypeScript(claim any, ground any, backing any) (bool, any) 
 	}
 
 	if len(violations) > 0 {
-		return true, violations
+		return 1.0, violations
 	}
-	return false, nil
+	return -1.0, nil
 }
