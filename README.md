@@ -4,45 +4,45 @@
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/filefunc)](https://skills.sh/park-jun-woo/filefunc)
 
-**One file, one concept.** The filename is the concept name.
+**One file, one concept.** 파일명이 곧 개념명.
 
-**An AI agent reads `check_nesting_depth.go` and gets exactly one function. No scrolling past 19 irrelevant helpers in `utils.go`.**
+**AI 에이전트가 `check_nesting_depth.go`를 열면 함수 하나만 나온다. `utils.go`에서 무관한 헬퍼 19개를 스크롤할 일이 없다.**
 
-A code structure convention and CLI toolchain for LLM-native development in Go, Python, TypeScript, C#, Java, and Rust — backend services, CLI tools, code generators, and SSOT validators. Not intended for algorithm libraries or low-level systems programming.
-
----
-
-## Case Studies
-
-### typer — Python CLI framework (1155 tests, 0 failures)
-
-[Refactored fork](https://github.com/park-jun-woo/typer) of [fastapi/typer](https://github.com/fastapi/typer), restructured to pass `filefunc validate --lang python` with zero violations.
-
-| Metric | Original | Refactored |
-|---|---|---|
-| Source files | 16 | 197 |
-| filefunc violations | 69 | 0 |
-| pytest passed | 1155 | 1155 |
-| pytest failed | 0 | 0 |
-
-All public APIs, import paths, and runtime behavior are identical to the original. No performance regression (import +2% within noise, all other benchmarks identical). Verified by full pytest suite and exhaustive comparison.
-
-### hono — TypeScript web framework (4419 tests, 0 new failures)
-
-[Refactored fork](https://github.com/park-jun-woo/hono) of [honojs/hono](https://github.com/honojs/hono), restructured to pass `filefunc validate --lang typescript` with zero violations.
-
-| Metric | Original | Refactored |
-|---|---|---|
-| Source files | 186 | 626 |
-| filefunc violations | 397 | 0 |
-| vitest passed | 4419 | 4419 |
-| vitest failed | 4 | 4 (pre-existing) |
-
-All import paths and runtime behavior identical to original. Verified by full vitest suite.
+Go, Python, TypeScript, C#, Java, Rust를 위한 LLM 네이티브 코드 구조 컨벤션 및 CLI 도구. 백엔드 서비스, CLI 도구, 코드 생성기, SSOT 검증기가 대상이다. 알고리즘 라이브러리, 저수준 시스템 프로그래밍은 대상이 아니다.
 
 ---
 
-## Quick Start
+## 적용 사례
+
+### typer — Python CLI 프레임워크 (테스트 1155개, 실패 0)
+
+[fastapi/typer](https://github.com/fastapi/typer)를 `filefunc validate --lang python` 위반 0으로 리팩토링한 [포크](https://github.com/park-jun-woo/typer).
+
+| 지표 | 원본 | 리팩토링 |
+|---|---|---|
+| 소스 파일 | 16 | 197 |
+| filefunc 위반 | 69 | 0 |
+| pytest 통과 | 1155 | 1155 |
+| pytest 실패 | 0 | 0 |
+
+모든 public API, import 경로, 런타임 동작이 원본과 동일. 성능 저하 없음 (import +2% 오차 범위, 나머지 벤치마크 동일). pytest 전체 통과 및 전수 비교로 검증.
+
+### hono — TypeScript 웹 프레임워크 (테스트 4419개, 신규 실패 0)
+
+[honojs/hono](https://github.com/honojs/hono)를 `filefunc validate --lang typescript` 위반 0으로 리팩토링한 [포크](https://github.com/park-jun-woo/hono).
+
+| 지표 | 원본 | 리팩토링 |
+|---|---|---|
+| 소스 파일 | 186 | 626 |
+| filefunc 위반 | 397 | 0 |
+| vitest 통과 | 4419 | 4419 |
+| vitest 실패 | 4 | 4 (기존 결함) |
+
+모든 import 경로, 런타임 동작이 원본과 동일. vitest 전체 통과로 검증.
+
+---
+
+## 빠른 시작
 
 ```bash
 npx skills add park-jun-woo/filefunc
@@ -52,7 +52,7 @@ npx skills add park-jun-woo/filefunc
 go install github.com/park-jun-woo/filefunc/cmd/filefunc@latest
 ```
 
-Or build from source:
+소스에서 빌드:
 
 ```bash
 git clone https://github.com/park-jun-woo/filefunc.git
@@ -60,27 +60,27 @@ cd filefunc
 CGO_ENABLED=1 go build ./cmd/filefunc/
 ```
 
-Requires Go 1.25+ and a C compiler (gcc/clang). C#, Java, and Rust parsing uses [tree-sitter](https://tree-sitter.github.io/) via cgo, so `CGO_ENABLED=1` and a working C toolchain are required to build. There is no runtime dependency — the grammars are compiled into the binary (no node/python3/dotnet/jdk/cargo needed at runtime).
+Go 1.25+ 및 C 컴파일러(gcc/clang) 필요. C#·Java·Rust 파싱은 [tree-sitter](https://tree-sitter.github.io/)를 cgo로 사용하므로 빌드 시 `CGO_ENABLED=1`과 C 툴체인이 필요하다. 문법은 바이너리에 컴파일되어 들어가므로 런타임 의존성은 없다(node/python3/dotnet/jdk/cargo 불필요).
 
 ---
 
-## Using it with AI
+## AI와 함께 사용하기
 
-The case studies above were measured with AI agents doing the refactoring while filefunc validated them. Claude Code, Codex, Copilot, Cursor — any agent works.
+위 적용 사례는 AI 에이전트가 리팩토링하고 filefunc이 검증하는 방식으로 측정했다. Claude Code, Codex, Copilot, Cursor — 어떤 에이전트든 된다.
 
-Start the agent, give it one prompt:
+에이전트를 시작하고 프롬프트 하나를 준다:
 
 ```
 Read SKILL.md and refactor this project to pass filefunc validate.
 ```
 
-The AI splits files. `filefunc validate` catches structural violations the moment they appear. The agent stays free within the rails; step off the rails and validation fails fast.
+AI가 파일을 분리한다. `filefunc validate`가 구조 위반을 즉시 잡는다. 에이전트는 레일 안에서 자유롭고, 레일을 벗어나면 검증이 바로 실패한다.
 
 ---
 
-## Why
+## 왜
 
-AI code agents (Claude Code, etc.) navigate code via `grep → read`. The unit of `read` is a file. If file = concept, then every read returns exactly one relevant thing.
+AI 코드 에이전트(Claude Code 등)는 `grep → read`로 코드를 탐색한다. `read`의 단위는 파일이다. 파일 = 개념이면, 한 번의 read가 정확히 하나의 관련된 것을 반환한다.
 
 ```
 # Without filefunc
@@ -90,15 +90,15 @@ read utils.go → 20 funcs, 19 irrelevant. Context pollution.
 read check_one_file_one_func.go → 1 func. Exactly what you needed.
 ```
 
-**It's more important to NOT open 290 irrelevant functions than to pick the right 5-10.**
+**무관한 함수 290개를 안 여는 것이, 필요한 5~10개를 고르는 것보다 중요하다.**
 
-The primary citizen of filefunc is the AI agent, not the human. File count explosion is a feature, not a bug — more files means smaller files, less noise per read. Human convenience is solved at the view layer (VSCode extensions, etc.).
+filefunc의 1등 시민은 AI 에이전트이지 사람이 아니다. 파일 수 폭발은 기능이지 버그가 아니다 — 파일이 많을수록 파일이 작아지고, read당 노이즈가 줄어든다. 사람의 편의는 뷰 레이어(VSCode 확장 등)에서 해결한다.
 
 ---
 
-## Commands
+## 명령
 
-### validate — Check code structure rules
+### validate — 코드 구조 룰 검증
 
 ```bash
 filefunc validate                    # current directory as project root
@@ -111,9 +111,9 @@ filefunc validate --lang python      # language override
 [PASS] 127 files checked, 0 violations
 ```
 
-Project root must contain `go.mod` (Go), `pyproject.toml` (Python), `package.json` (TypeScript), `.csproj`/`.sln` (C#), `pom.xml`/`build.gradle` (Java), or `Cargo.toml` (Rust), plus `codebook.yaml`. Read-only. Exit code 1 on violations. Respects `.ffignore`. Language is auto-detected; override with `--lang go|python|typescript|csharp|java|rust`. Powered by [toulmin](https://github.com/park-jun-woo/toulmin) argumentation engine — rules are generic `func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)` functions (verdict +1 = violation holds, -1 = not applicable) with spec-based judgment criteria, exceptions are `Except` rules attacking them in a graph.
+프로젝트 루트에 `go.mod`(Go), `pyproject.toml`(Python), `package.json`(TypeScript), `.csproj`/`.sln`(C#), `pom.xml`/`build.gradle`(Java), `Cargo.toml`(Rust) 중 하나와 `codebook.yaml` 필수. 읽기 전용. 위반 시 종료 코드 1. `.ffignore` 적용. 언어는 자동 감지되며, `--lang go|python|typescript|csharp|java|rust`로 지정 가능. [toulmin](https://github.com/park-jun-woo/toulmin) 논증 엔진 기반 — 룰은 spec 기반 범용 함수 `func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)`(판정값 +1 = 위반 성립, -1 = 해당 없음), 예외는 그래프에서 룰을 공격하는 `Except`로 선언.
 
-### chain — Trace call relationships
+### chain — 호출 관계 추적
 
 ```bash
 filefunc chain func RunAll --chon 2 --meta what
@@ -142,22 +142,22 @@ filefunc chain func RunAll --chon 2 --meta what \
 filefunc chain func ParseFile --package funcspec     # limit to specific package
 ```
 
-Real-time AST analysis. Respects `.ffignore`.
+실시간 AST 분석. `.ffignore` 적용.
 
-| Flag | Description | Default |
+| 플래그 | 설명 | 기본값 |
 |---|---|---|
-| `--root` | Project root | `.` |
-| `--chon` | Relationship distance (1~3) | 1 |
-| `--child-depth` | Trace calls only to this depth | — |
-| `--parent-depth` | Trace callers only to this depth | — |
-| `--meta` | Include annotation metadata (meta,what,why,checked,all) | — |
-| `--package` | Limit to funcs in this Go package (chain func only) | — |
-| `--prompt` | User task intent for relevance scoring (requires vLLM) | — |
-| `--rate` | Relevance score threshold (0.0~1.0) | 0.8 |
-| `--model` | Reranker model name | `Qwen/Qwen3-Reranker-0.6B` |
-| `--score-endpoint` | vLLM endpoint for reranker | `http://localhost:8000` |
+| `--root` | 프로젝트 루트 | `.` |
+| `--chon` | 관계 거리 (1~3) | 1 |
+| `--child-depth` | 호출 방향만 추적 (깊이) | — |
+| `--parent-depth` | 호출자 방향만 추적 (깊이) | — |
+| `--meta` | 어노테이션 메타데이터 포함 (meta,what,why,checked,all) | — |
+| `--package` | Go 패키지 한정 (chain func 전용) | — |
+| `--prompt` | 관련도 점수를 위한 사용자 작업 의도 (vLLM 필요) | — |
+| `--rate` | 관련도 점수 임계값 (0.0~1.0) | 0.8 |
+| `--model` | 리랭커 모델명 | `Qwen/Qwen3-Reranker-0.6B` |
+| `--score-endpoint` | 리랭커용 vLLM 엔드포인트 | `http://localhost:8000` |
 
-`--prompt` requires a vLLM server running Qwen3-Reranker-0.6B:
+`--prompt`는 Qwen3-Reranker-0.6B를 실행하는 vLLM 서버 필요:
 
 ```bash
 pip install vllm
@@ -165,7 +165,7 @@ vllm serve Qwen/Qwen3-Reranker-0.6B --task score \
   --hf_overrides '{"architectures":["Qwen3ForSequenceClassification"],"classifier_from_token":["no","yes"],"is_original_qwen3_reranker":true}'
 ```
 
-### context — LLM context search
+### context — LLM 컨텍스트 탐색
 
 ```bash
 filefunc context "nesting depth 검증 수정"                        # 4-stage pipeline
@@ -176,18 +176,18 @@ filefunc context "depth 수정" --search "feature=validate"          # skip LLM,
 filefunc context "cross 수정" --search "feature=crosscheck ssot=openapi"  # multi-key AND
 ```
 
-4-stage pipeline: LLM feature selection → feature filter → what scoring (LLM) → body scoring (LLM). No func name needed. Requires ollama with gpt-oss:20b.
+4단계 파이프라인: LLM feature 선택 → feature 필터 → what 점수 산출(LLM) → body 점수 산출(LLM). 함수명 불필요. ollama + gpt-oss:20b 필요.
 
-| Flag | Description | Default |
+| 플래그 | 설명 | 기본값 |
 |---|---|---|
-| `--depth` | Pipeline depth (1-4) | 4 |
-| `--what-rate` | What scoring threshold | 0.2 |
-| `--body-rate` | Body scoring threshold | 0.5 |
-| `--model` | ollama model | `gpt-oss:20b` |
-| `--endpoint` | ollama endpoint | `http://localhost:11434` |
-| `--search` | Direct annotation filter (skip LLM feature selection) | — |
+| `--depth` | 파이프라인 깊이 (1-4) | 4 |
+| `--what-rate` | what 점수 임계값 | 0.2 |
+| `--body-rate` | body 점수 임계값 | 0.5 |
+| `--model` | ollama 모델 | `gpt-oss:20b` |
+| `--endpoint` | ollama 엔드포인트 | `http://localhost:11434` |
+| `--search` | 직접 어노테이션 필터 (LLM feature 선택 건너뜀) | — |
 
-### llmc — LLM verification
+### llmc — LLM 검증
 
 ```bash
 filefunc llmc                           # current directory
@@ -196,22 +196,22 @@ filefunc llmc --model qwen3:8b
 filefunc llmc --threshold 0.9
 ```
 
-Verifies `//ff:what` matches func body using local LLM (ollama). Scores 0.0~1.0, threshold 0.8. On pass, writes `//ff:checked` signature. Respects `.ffignore`.
+`//ff:what`이 함수 본문과 일치하는지 로컬 LLM(ollama)으로 검증. 점수 0.0~1.0, 임계값 0.8. 통과 시 `//ff:checked` 서명 기록. `.ffignore` 적용.
 
-| Flag | Description | Default |
+| 플래그 | 설명 | 기본값 |
 |---|---|---|
-| `--provider` | LLM provider | `ollama` |
-| `--model` | Model name | `gpt-oss:20b` |
-| `--endpoint` | API endpoint | `http://localhost:11434` |
-| `--threshold` | Minimum passing score | `0.8` |
+| `--provider` | LLM 제공자 | `ollama` |
+| `--model` | 모델명 | `gpt-oss:20b` |
+| `--endpoint` | API 엔드포인트 | `http://localhost:11434` |
+| `--threshold` | 최소 통과 점수 | `0.8` |
 
 ---
 
-## Rules
+## 룰
 
-All rules defined in [`rulebook.md`](rulebook.md) (SSOT). Categories: P (project), I (import), F (file structure), Q (code quality), A (annotation), C (codebook), N (naming).
+전체 룰은 [`rulebook.md`](rulebook.md) 참조 (SSOT). 카테고리: P (프로젝트), I (임포트), F (파일 구조), Q (코드 품질), A (어노테이션), C (코드북), N (네이밍).
 
-Validation order:
+검증 순서:
 
 ```
 1. P rules (project level) — single language check
@@ -220,9 +220,9 @@ Validation order:
 4. F/Q/A rules (file level) — via toulmin defeats graph
 ```
 
-P or C violations block subsequent validation.
+P 또는 C 위반 시 후속 검증이 차단된다.
 
-## Annotations
+## 어노테이션
 
 ```go
 //ff:func feature=validate type=rule control=sequence
@@ -232,23 +232,23 @@ P or C violations block subsequent validation.
 func CheckOneFileOneFunc(gf *model.GoFile) []model.Violation {
 ```
 
-`control=` is required for all func files (A9). Values: `sequence`, `selection` (switch), `iteration` (loop). Based on Bohm-Jacopini theorem (1966). 1 func 1 control.
+`control=`은 모든 func 파일에 필수 (A9). 값: `sequence`, `selection` (switch), `iteration` (loop). Bohm-Jacopini 정리(1966) 기반. 1 func 1 control.
 
-`dimension=` is required for `control=iteration` files (A15). Specifies the dimensionality of the data being iterated. Q1 depth limit = dimension + 1. dimension=1 for flat lists (depth <= 2), dimension >= 2 requires named type (struct/interface) nesting.
+`dimension=`은 `control=iteration` 파일에 필수 (A15). 순회 대상 데이터의 차원 수. Q1 깊이 상한 = dimension + 1. dimension=1이면 flat list (depth <= 2), dimension >= 2이면 named type(struct/interface) 중첩 필수.
 
-| Annotation | Purpose | Required |
+| 어노테이션 | 용도 | 필수 |
 |---|---|---|
-| `//ff:func` | Func metadata (feature, type, etc.) | Yes (func files) |
-| `//ff:type` | Type metadata (feature, type, etc.) | Yes (type files) |
-| `//ff:what` | One-line description — what it does | Yes |
-| `//ff:why` | Design decision — why it's this way | No |
-| `//ff:checked` | LLM verification signature | Auto (`filefunc llmc`) |
+| `//ff:func` | func 메타데이터 (feature, type 등) | 예 (func 파일) |
+| `//ff:type` | type 메타데이터 (feature, type 등) | 예 (type 파일) |
+| `//ff:what` | 한 줄 설명 — 뭘 하는가 | 예 |
+| `//ff:why` | 설계 결정 — 왜 이렇게 만들었는가 | 아니오 |
+| `//ff:checked` | LLM 검증 서명 | 자동 (`filefunc llmc`) |
 
-Python uses `# ff:func`, `# ff:what`, etc. TypeScript, C#, Java, and Rust use `// ff:func`, `// ff:what`, etc.
+Python은 `# ff:func`, `# ff:what` 등을 사용. TypeScript·C#·Java·Rust는 `// ff:func`, `// ff:what` 등을 사용.
 
-## Codebook
+## 코드북
 
-The codebook defines allowed values for annotations. It's the project's vocabulary — the map that makes `grep` precise.
+코드북은 어노테이션에 사용 가능한 값의 허용 목록이다. 프로젝트의 어휘 — `grep`을 정확하게 만드는 지도.
 
 ```yaml
 # codebook.yaml
@@ -268,15 +268,15 @@ optional:
     warning: ""
 ```
 
-Each value has a description (`key: "description"`). Descriptions are used by `filefunc context` for LLM feature selection. `required` keys must be present in every annotation (A8). `optional` keys are used when relevant.
+각 값에 description 포함 (`key: "설명"`). description은 `filefunc context`의 LLM feature 선택에 사용. `required` 키는 모든 어노테이션에 필수 (A8). `optional` 키는 해당할 때만 사용.
 
-Values not in the codebook trigger `A2 ERROR`. Each project has its own codebook. `codebook.yaml` is required.
+코드북에 없는 값을 쓰면 `A2 ERROR`. 프로젝트마다 고유한 코드북. `codebook.yaml` 필수.
 
-Codebook format rules (C1-C4) in [`rulebook.md`](rulebook.md). Codebook is validated first. If codebook fails, code validation does not run.
+코드북 포맷 룰 (C1-C4)은 [`rulebook.md`](rulebook.md) 참조. 코드북이 먼저 검증된다. 코드북이 실패하면 코드 검증은 실행되지 않는다.
 
 ## .ffignore
 
-Exclude paths from all filefunc commands (validate, chain, context, llmc) in every supported language. Place `.ffignore` in the project root (next to `go.mod`). It follows the `.gitignore` pattern format (`git help gitignore`, PATTERN FORMAT), evaluated against paths relative to the project root.
+모든 filefunc 명령(validate, chain, context, llmc)에서, 지원하는 모든 언어에 대해 경로를 제외. 프로젝트 루트(`go.mod` 옆)에 `.ffignore` 배치. `.gitignore` 패턴 형식(`git help gitignore`의 PATTERN FORMAT)을 따르며, 프로젝트 루트 기준 상대 경로로 판정한다.
 
 ```
 # Example .ffignore
@@ -288,32 +288,32 @@ internal/legacy/**
 !internal/legacy/keep.go
 ```
 
-| Syntax | Meaning |
+| 문법 | 뜻 |
 |---|---|
-| blank line, `# comment` | ignored |
-| `\#x`, `\!x` | literal leading `#` / `!` |
-| trailing spaces | ignored unless escaped as `\ ` |
-| `!pattern` | re-include what an earlier pattern excluded; the last matching pattern wins |
-| `name` (no `/`) | matches a file or directory name at any depth |
-| `/name`, `a/b` (leading or middle `/`) | anchored to the project root |
-| `name/` (trailing `/`) | matches directories only |
-| `*`, `?`, `[abc]`, `[!a]`, `[a-z]`, `[[:digit:]]` | glob within one path component (never crosses `/`) |
-| `**/x`, `a/**`, `a/**/b` | `x` at any depth / everything inside `a` / zero or more directories between |
+| 빈 줄, `# 주석` | 무시 |
+| `\#x`, `\!x` | 맨 앞의 `#`·`!`를 글자 그대로 |
+| 끝 공백 | 무시. `\ `로 이스케이프하면 남김 |
+| `!패턴` | 앞 패턴이 제외한 것을 다시 포함. 마지막에 맞은 패턴이 이긴다 |
+| `name` (`/` 없음) | 어느 깊이의 파일·디렉토리 이름에도 맞음 |
+| `/name`, `a/b` (앞이나 중간에 `/`) | 프로젝트 루트에 고정 |
+| `name/` (끝 `/`) | 디렉토리에만 맞음 |
+| `*`, `?`, `[abc]`, `[!a]`, `[a-z]`, `[[:digit:]]` | 경로 단계 하나 안의 glob (`/`를 넘지 않음) |
+| `**/x`, `a/**`, `a/**/b` | 어느 깊이의 `x` / `a` 안의 모든 것 / 사이에 디렉토리 0개 이상 |
 
-A file inside an excluded directory cannot be re-included with `!` (as in git: excluded directories are not descended into). Use `dir/*` + `!dir/keep.go` instead of `dir/` + `!dir/keep.go`. Only the root `.ffignore` is read — no nested `.ffignore` files, no global excludes. Invalid patterns (e.g. an unterminated `[`) match nothing.
+제외된 디렉토리 안의 파일은 `!`로 되살릴 수 없다(git과 같다. 제외한 디렉토리 안으로 내려가지 않는다). `dir/` + `!dir/keep.go` 대신 `dir/*` + `!dir/keep.go`를 쓴다. 루트의 `.ffignore` 한 파일만 읽는다(하위 디렉토리의 `.ffignore`, 전역 제외 파일 없음). 잘못된 패턴(닫히지 않은 `[` 등)은 아무것도 맞추지 않는다.
 
-Optional. If absent, nothing is excluded.
+선택 사항. 없으면 제외 없음.
 
 ---
 
-## Academic Basis
+## 학술 근거
 
-- **"Lost in the Middle" (Stanford, 2024)** — Relevant info in the middle of context drops performance 30%+.
-- **"Context Length Alone Hurts LLM Performance" (Amazon, 2025)** — Even blank tokens degrade performance (13.9~85%). Short focused context wins.
-- **"Context Rot" (Chroma Research)** — Focused prompt > full prompt across all models.
+- **"Lost in the Middle" (Stanford, 2024)** — 컨텍스트 중간의 관련 정보는 성능을 30%+ 저하시킨다.
+- **"Context Length Alone Hurts LLM Performance" (Amazon, 2025)** — 빈 토큰조차 성능을 저하시킨다 (13.9~85%). 짧고 집중된 컨텍스트가 이긴다.
+- **"Context Rot" (Chroma Research)** — 집중된 프롬프트 > 전체 프롬프트, 모든 모델에서.
 
-Research proved "shorter context is better." filefunc is the missing tool that structurally splits code so only the relevant parts enter context.
+연구가 "짧은 컨텍스트가 낫다"는 것을 증명했다. filefunc은 코드를 구조적으로 분리하여 관련 부분만 컨텍스트에 들어가게 하는, 그 빠진 도구다.
 
-## License
+## 라이선스
 
-MIT — see [LICENSE](LICENSE).
+MIT — [LICENSE](LICENSE) 참조.
